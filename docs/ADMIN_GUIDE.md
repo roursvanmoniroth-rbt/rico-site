@@ -1,0 +1,46 @@
+# Administrator guide
+
+Sign in at **/staff/login**. Admins see every menu item.
+
+## First-time setup (in this order)
+1. **Settings** — brand name, currency, show/hide prices, Telegram username, Messenger page, phone, address, opening hours. Empty fields are hidden on the website.
+2. **Branch Management** — rename the demo branches to your real ones (name EN/KM, short code such as `BR-A`, address, phone). Deactivate any you don't need. The branch **code** is what stock files use.
+3. **Colours** — check names (EN/KM), swatch colour and the short code (`BLK`, `WHT`…). Codes appear in SKUs and photo file names.
+4. **Product Sizes** — tick which sizes each category uses. Add new labels (e.g. `4XL`, `46`) under "All size labels". Underwear sizes are not set yet.
+5. **Categories** — rename or reorder. Untick "Visible" to hide a category from the website.
+6. **Staff Management** — create an account for each employee: name, email, temporary password, role and branch.
+7. Remove the demo products (see README, step 7).
+
+## Roles
+| Role | Can do |
+|---|---|
+| Staff | Search products, view photos, check stock, share products |
+| Stock Manager | Staff + edit stock, import stock files, view activity log |
+| Admin | Everything: products, photos, categories, branches, staff, settings |
+
+To stop someone's access, click **Disable**. Their sign-in is blocked immediately and their history stays in the log. You can't remove your own admin access, so another admin must do it.
+
+## Adding products
+- **One product:** All Products → **Add product**. Enter the code (unique, e.g. `PL-001`), names, category, price and status, then choose colours and sizes. Each colour × size combination is stored separately. After saving, upload photos on the same page.
+- **Many products:** **Product Upload** → download the template → fill it in Excel → upload the `.xlsx` (or a CSV saved as "CSV UTF-8" so Khmer text is kept). Existing codes are updated, not duplicated. Rows with problems are listed and skipped, and the rest still import.
+- **Status:** *Active* = on the website. *Draft* = staff only. *Archived* = hidden but kept. **Delete** removes the product and its stock records permanently; its photos move to the Image Library.
+
+## Photos
+- On a product's **Edit** page: choose the photo type (front, back, side, fabric close-up, detail, colour variation) and optionally a colour, then **Upload photos**. Use ★ to set the main photo, ⟳ to replace a file, **Unlink** to move a photo back to the library, or delete it.
+- **Image Library** → bulk upload from a computer or phone. Name files with the product code and they link automatically:
+  `PL-001.jpg`, `PL-001_back.jpg`, `PL-001_BLK_front.jpg`, `PL-001 (2).jpg`.
+  Photos that don't match a code are kept as **Unlinked**. Select them, type a product code, then **Link to product**.
+- Photos are shrunk on your device before uploading, so phone uploads are quick.
+
+## Stock
+- Open a product (or **Stock Availability** → search) → choose a colour → type the counts in the Size × Branch table → **Save**. Changed cells turn gold. Zero shows in red.
+- If someone else saved the same product while you were typing, your save is refused and the table reloads. Check the numbers and save again.
+- **Import stock from file:** columns `code, colour, size, branch, quantity, as_of`. `code` can be the product code (plus colour and size), the SKU (`PL-001-BLK-M`), or a mapped POS code. Results and row errors appear under **Import history**.
+- **Export CSV** downloads every product/colour/size/branch quantity.
+- Stock is not live POS data until a POS connection is built.
+
+## Homepage
+**New Arrivals** page: switch products in or out of *New Arrivals*, *Featured* and *Best Sellers*. Changes show on the homepage within about a minute.
+
+## Activity log
+Logs sign-ins, product creates/edits/price changes, stock edits and imports, photo uploads and deletions, staff changes and settings changes, with who did each one and when.

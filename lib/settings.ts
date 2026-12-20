@@ -1,0 +1,30 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import type { PublicSettings } from "@/lib/types";
+
+const DEFAULTS: PublicSettings = {
+  brand_name: "RICO BUNTHOEUN",
+  show_prices: true,
+  currency_symbol: "$",
+  contact_phone: "",
+  telegram_username: "",
+  messenger_username: "",
+  facebook_url: "",
+  contact_email: "",
+  contact_address_en: "",
+  contact_address_km: "",
+  store_hours: "",
+};
+
+export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("site_settings").select("key, value").eq("is_public", true);
+    const out: Record<string, unknown> = { ...DEFAULTS };
+    for (const row of data ?? []) out[row.key] = row.value;
+    return out as unknown as PublicSettings;
+  } catch {
+    return DEFAULTS;
+  }
+});

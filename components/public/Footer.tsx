@@ -1,0 +1,40 @@
+import Link from "next/link";
+import type { Dict, Locale } from "@/lib/i18n/dict";
+import type { Category, PublicSettings } from "@/lib/types";
+import { pick } from "@/lib/i18n/pick";
+
+export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; s: PublicSettings; categories: Category[] }) {
+  const address = pick(locale, s.contact_address_en, s.contact_address_km);
+  return (
+    <footer className="mt-20 border-t border-ivory-200 bg-ink text-neutral-300">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
+        <div>
+          <p className="font-display text-2xl tracking-[0.18em] text-white">{s.brand_name}</p>
+          <span className="mt-2 block h-px w-10 bg-gold" />
+          {address && <p className="mt-4 whitespace-pre-line text-sm">{address}</p>}
+          {s.store_hours && <p className="mt-2 text-sm">{s.store_hours}</p>}
+        </div>
+        <div>
+          <p className="mb-3 text-xs uppercase tracking-widest text-gold">{t.categories}</p>
+          <ul className="grid grid-cols-2 gap-y-2 text-sm">
+            {categories.map((c) => (
+              <li key={c.id}><Link href={`/products?category=${c.slug}`} className="hover:text-white">{pick(locale, c.name_en, c.name_km)}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div className="text-sm">
+          <p className="mb-3 text-xs uppercase tracking-widest text-gold">{t.contactUs}</p>
+          {s.contact_phone && <p>{s.contact_phone}</p>}
+          {s.contact_email && <p>{s.contact_email}</p>}
+          {s.facebook_url && <a href={s.facebook_url} className="hover:text-white" target="_blank" rel="noopener noreferrer">Facebook</a>}
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 text-xs sm:px-6">
+          <span>© {new Date().getFullYear()} {s.brand_name}. {t.footerRights}</span>
+          <Link href="/staff" className="hover:text-white">{t.staffLogin}</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
