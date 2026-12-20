@@ -86,7 +86,7 @@ export default async function HomePage() {
             <h2 className="font-display text-3xl text-ink sm:text-4xl">{t.contactUs}</h2>
             <span className="mt-3 block h-px w-10 bg-gold" />
             <p className="mt-4 text-ink-400">{t.contactIntro}</p>
-            <div className="mt-6"><ContactButtons s={s} t={t} /></div>
+            <div className="mt-6"><ContactButtons s={s} t={t} locale={locale} /></div>
           </div>
           {branches.length > 0 && (
             <div>

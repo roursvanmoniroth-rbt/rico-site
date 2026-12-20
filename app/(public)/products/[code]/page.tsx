@@ -104,7 +104,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
           <div className="mt-8 space-y-3">
             <p className="text-sm font-medium">{t.askAboutProduct}</p>
-            <ContactButtons s={s} t={t} message={ask} />
+            <ContactButtons s={s} t={t} message={ask} locale={locale} />
             <ShareButton t={t} variant="full" data={{
               code: p.code, name, url, imageUrl: images[0] ? imageUrl(images[0].path) : null,
               colour: colourName, sizes: available, price,

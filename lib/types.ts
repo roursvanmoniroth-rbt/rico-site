@@ -52,4 +52,6 @@ export interface PublicSettings {
   contact_address_en: string;
   contact_address_km: string;
   store_hours: string;
+  /** Extra contact links shown with the contact buttons, e.g. a Telegram channel or a second Facebook page */
+  extra_links?: { label_en: string; label_km: string; url: string }[];
 }

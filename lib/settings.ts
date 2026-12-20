@@ -15,6 +15,7 @@ const DEFAULTS: PublicSettings = {
   contact_address_en: "",
   contact_address_km: "",
   store_hours: "",
+  extra_links: [],
 };
 
 export const getPublicSettings = cache(async (): Promise<PublicSettings> => {

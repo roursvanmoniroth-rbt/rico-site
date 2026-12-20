@@ -26,7 +26,11 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
           <p className="mb-3 text-xs uppercase tracking-widest text-gold">{t.contactUs}</p>
           {s.contact_phone && <p>{s.contact_phone}</p>}
           {s.contact_email && <p>{s.contact_email}</p>}
-          {s.facebook_url && <a href={s.facebook_url} className="hover:text-white" target="_blank" rel="noopener noreferrer">Facebook</a>}
+          {s.facebook_url && <a href={s.facebook_url} className="block hover:text-white" target="_blank" rel="noopener noreferrer">Facebook</a>}
+          {s.telegram_username && <a href={`https://t.me/${s.telegram_username.replace(/^@/, "")}`} className="block hover:text-white" target="_blank" rel="noopener noreferrer">Telegram</a>}
+          {(s.extra_links ?? []).filter((l) => l.url).map((l) => (
+            <a key={l.url} href={l.url} className="block hover:text-white" target="_blank" rel="noopener noreferrer">{locale === "km" && l.label_km ? l.label_km : l.label_en}</a>
+          ))}
         </div>
       </div>
       <div className="border-t border-white/10">
