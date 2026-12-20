@@ -90,7 +90,7 @@ export function ImageManager({ productId, productCode, images, colours }: { prod
             {colours.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
           </select>
         </label>
-        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
+        <input ref={input} type="file" accept="image/*,.jfif,.heic,.heif" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
         <Button type="button" onClick={() => input.current?.click()} disabled={!!progress}>
           {progress ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {progress ?? "Upload photos"}
         </Button>

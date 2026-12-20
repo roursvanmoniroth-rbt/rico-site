@@ -30,7 +30,7 @@ export function BulkImageUpload({ colours }: { colours: Colour[] }) {
       const idx = await productCodeIndex();
       const codes = new Map(idx.map((p) => [p.code, p.id]));
       const colourCodes = new Map(colours.flatMap((c) => [[c.code, c.id], [c.name_en.toUpperCase().replace(/\s+/g, ""), c.id]] as [string, string][]));
-      setPlan(Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic)$/i.test(f.name))
+      setPlan(Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(jpe?g|jfif|png|webp|heic|heif)$/i.test(f.name))
         .map((f) => ({ file: f, ...parseImageFileName(f.name, codes, colourCodes) })));
     } catch (e) {
       setMsg({ tone: "error", text: (e as Error).message });
@@ -49,8 +49,8 @@ export function BulkImageUpload({ colours }: { colours: Colour[] }) {
       const uploaded = await pool(batch, 3, async (p) => {
         try {
           return { p, u: await uploadProductImage(p.file, p.code ? `products/${p.code}` : "library") };
-        } catch {
-          failed.push(p.file.name);
+        } catch (e) {
+          failed.push(`${p.file.name} (${(e as Error).message})`);
           return null;
         }
       }, (n) => setProgress(`Uploading ${i + n} / ${plan.length}…`));
@@ -75,7 +75,7 @@ export function BulkImageUpload({ colours }: { colours: Colour[] }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <input ref={ref} type="file" multiple accept="image/*" className="hidden" onChange={(e) => choose(e.target.files)} />
+        <input ref={ref} type="file" multiple accept="image/*,.jfif,.heic,.heif" className="hidden" onChange={(e) => choose(e.target.files)} />
         <Button onClick={() => ref.current?.click()} disabled={!!progress}><ImagePlus className="h-4 w-4" /> Select photos (computer or phone)</Button>
         {progress && <span className="flex items-center gap-2 text-sm text-ink-400"><Loader2 className="h-4 w-4 animate-spin" /> {progress}</span>}
       </div>

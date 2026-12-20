@@ -4,7 +4,14 @@ import { IMAGE_BUCKET } from "@/lib/env";
 
 /** Resize in the browser so phones can upload big camera photos quickly. */
 async function resize(file: File, maxSide: number, quality: number): Promise<{ blob: Blob; width: number; height: number }> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  } catch {
+    throw new Error(/\.hei[cf]$/i.test(file.name)
+      ? `${file.name}: iPhone HEIC photos can't be read by this browser. On the iPhone go to Settings → Camera → Formats → "Most Compatible", or send the photo to yourself as JPG first.`
+      : `${file.name}: this file can't be read as a photo. Please use JPG or PNG.`);
+  }
   const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * scale);
   const height = Math.round(bmp.height * scale);
@@ -22,6 +29,12 @@ async function resize(file: File, maxSide: number, quality: number): Promise<{ b
 
 export interface UploadedFile { storage_path: string; thumb_path: string; file_name: string; width: number; height: number; bytes: number }
 
+function storageMessage(msg: string) {
+  if (/bucket not found/i.test(msg)) return "Photo storage is not set up: run supabase/migrations/0002_storage.sql in the Supabase SQL Editor.";
+  if (/row-level security|unauthorized|403/i.test(msg)) return "Upload refused: only Admin accounts can upload photos. Sign out and in again; if it still fails, run bootstrap_admin for your email.";
+  return `Upload failed: ${msg}`;
+}
+
 /** Uploads a full-size (≤1600px) JPEG + a 480px thumbnail to Supabase Storage. */
 export async function uploadProductImage(file: File, folder: string): Promise<UploadedFile> {
   const [full, thumb] = await Promise.all([resize(file, 1600, 0.86), resize(file, 480, 0.8)]);
@@ -31,11 +44,11 @@ export async function uploadProductImage(file: File, folder: string): Promise<Up
   const thumb_path = `${safeFolder}/thumb_${id}.jpg`;
   const supabase = getBrowserClient();
   const up = await supabase.storage.from(IMAGE_BUCKET).upload(storage_path, full.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
-  if (up.error) throw new Error(up.error.message);
+  if (up.error) throw new Error(storageMessage(up.error.message));
   const upT = await supabase.storage.from(IMAGE_BUCKET).upload(thumb_path, thumb.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
   if (upT.error) {
     await supabase.storage.from(IMAGE_BUCKET).remove([storage_path]);
-    throw new Error(upT.error.message);
+    throw new Error(storageMessage(upT.error.message));
   }
   return { storage_path, thumb_path, file_name: file.name, width: full.width, height: full.height, bytes: full.blob.size };
 }
