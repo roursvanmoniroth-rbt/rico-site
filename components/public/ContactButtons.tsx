@@ -24,7 +24,7 @@ export function ContactButtons({ s, t, message, compact }: { s: PublicSettings; 
         </a>
       )}
       {s.contact_phone && (
-        <a className={cls} href={`tel:${s.contact_phone.replace(/\s+/g, "")}`}>
+        <a className={cls} href={`tel:${s.contact_phone.split(/[\/,;]/)[0].replace(/[^\d+]/g, "")}`}>
           <Phone className="h-4 w-4" /> {t.callUs} {s.contact_phone}
         </a>
       )}
