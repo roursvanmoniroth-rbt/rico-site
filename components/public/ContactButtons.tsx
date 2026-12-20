@@ -9,7 +9,7 @@ export function ContactButtons({ s, t, message, compact, locale = "en" }: { s: P
   const ms = messengerLink(s.messenger_username);
   const cls = compact
     ? "inline-flex items-center gap-2 rounded-md border border-ink px-4 py-2 text-sm hover:bg-ink hover:text-white"
-    : "inline-flex items-center justify-center gap-2 rounded-md bg-ink px-5 py-3 text-sm text-white hover:bg-ink-600";
+    : "inline-flex items-center justify-center gap-2 rounded-md bg-gold px-5 py-3 text-sm text-white hover:bg-gold-600";
   const extra = (s.extra_links ?? []).filter((l) => l.url);
   if (!tg && !ms && !s.contact_phone && !extra.length) return null;
   return (

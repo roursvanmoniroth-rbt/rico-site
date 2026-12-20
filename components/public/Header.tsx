@@ -14,7 +14,7 @@ export function Logo({ brand }: { brand: string }) {
 
 export function Header({ t, locale, brand, q }: { t: Dict; locale: Locale; brand: string; q?: string }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-ivory-200 bg-ivory/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b-4 border-gold bg-ivory/95 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-24 items-center justify-between gap-4 sm:h-32">
           <nav className="hidden flex-1 gap-6 text-sm md:flex">
