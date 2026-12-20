@@ -7,7 +7,7 @@ import type { Dict, Locale } from "@/lib/i18n/dict";
 export function Logo({ brand }: { brand: string }) {
   return (
     <Link href="/" className="flex shrink-0 items-center" aria-label={brand}>
-      <Image src="/brand/logo.png" alt={brand} width={64} height={64} priority className="h-12 w-12 sm:h-16 sm:w-16" />
+      <Image src="/brand/logo.png" alt={brand} width={128} height={128} priority className="h-20 w-20 sm:h-28 sm:w-28" />
     </Link>
   );
 }
@@ -16,7 +16,7 @@ export function Header({ t, locale, brand, q }: { t: Dict; locale: Locale; brand
   return (
     <header className="sticky top-0 z-40 border-b border-ivory-200 bg-ivory/95 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-16 items-center justify-between gap-4 sm:h-20">
+        <div className="flex h-24 items-center justify-between gap-4 sm:h-32">
           <nav className="hidden flex-1 gap-6 text-sm md:flex">
             <Link href="/products" className="hover:text-gold-600">{t.navShop}</Link>
             <Link href="/products?flag=new" className="hover:text-gold-600">{t.navNew}</Link>

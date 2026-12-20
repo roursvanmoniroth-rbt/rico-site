@@ -21,7 +21,7 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
     <footer className="border-t border-ivory-200 bg-ink text-neutral-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
-          <Image src="/brand/logo.png" alt={s.brand_name} width={96} height={96} className="h-24 w-24" />
+          <Image src="/brand/logo.png" alt={s.brand_name} width={160} height={160} className="h-36 w-36" />
           {address && <p className="mt-4 whitespace-pre-line text-sm">{address}</p>}
           {s.store_hours && <p className="mt-2 text-sm">{s.store_hours}</p>}
         </div>
