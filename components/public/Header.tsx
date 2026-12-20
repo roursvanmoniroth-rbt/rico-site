@@ -1,13 +1,13 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Search } from "lucide-react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import type { Dict, Locale } from "@/lib/i18n/dict";
 
 export function Logo({ brand }: { brand: string }) {
   return (
-    <Link href="/" className="flex flex-col items-center leading-none">
-      <span className="font-display text-2xl font-semibold tracking-[0.18em] text-ink sm:text-3xl">{brand}</span>
-      <span className="mt-1 h-px w-10 bg-gold" />
+    <Link href="/" className="flex shrink-0 items-center" aria-label={brand}>
+      <Image src="/brand/logo.png" alt={brand} width={64} height={64} priority className="h-12 w-12 sm:h-16 sm:w-16" />
     </Link>
   );
 }

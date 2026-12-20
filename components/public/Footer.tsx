@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Dict, Locale } from "@/lib/i18n/dict";
 import type { Category, PublicSettings } from "@/lib/types";
 import { pick } from "@/lib/i18n/pick";
@@ -6,11 +7,21 @@ import { pick } from "@/lib/i18n/pick";
 export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; s: PublicSettings; categories: Category[] }) {
   const address = pick(locale, s.contact_address_en, s.contact_address_km);
   return (
-    <footer className="mt-20 border-t border-ivory-200 bg-ink text-neutral-300">
+    <>
+    <section className="mt-20 bg-ink" aria-label={s.brand_name}>
+      <Image
+        src="/brand/shop-front.jpg"
+        alt={s.brand_name}
+        width={1280}
+        height={640}
+        sizes="100vw"
+        className="mx-auto h-auto w-full max-w-7xl"
+      />
+    </section>
+    <footer className="border-t border-ivory-200 bg-ink text-neutral-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="font-display text-2xl tracking-[0.18em] text-white">{s.brand_name}</p>
-          <span className="mt-2 block h-px w-10 bg-gold" />
+          <Image src="/brand/logo.png" alt={s.brand_name} width={96} height={96} className="h-24 w-24" />
           {address && <p className="mt-4 whitespace-pre-line text-sm">{address}</p>}
           {s.store_hours && <p className="mt-2 text-sm">{s.store_hours}</p>}
         </div>
@@ -40,5 +51,6 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
         </div>
       </div>
     </footer>
+    </>
   );
 }
