@@ -107,7 +107,7 @@ export function ImageManager({ productId, productCode, images, colours }: { prod
             <div key={img.id} className={`overflow-hidden rounded-lg border ${img.is_primary ? "border-gold ring-1 ring-gold" : "border-neutral-200"} bg-white`}>
               <div className="relative aspect-[4/5] bg-neutral-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imageUrl(img.thumb_path)!} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={imageUrl(img.thumb_path)!} alt="" loading="lazy" className="h-full w-full bg-white object-contain" />
                 {img.is_primary && <span className="absolute left-2 top-2 rounded bg-gold px-2 py-0.5 text-[10px] font-medium uppercase text-white">Main</span>}
               </div>
               <div className="space-y-2 p-2">

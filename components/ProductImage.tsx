@@ -13,5 +13,5 @@ export function ProductImage({ path, alt, code, className = "" }: { path: string
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={`h-full w-full bg-white object-contain ${className}`} />;
 }

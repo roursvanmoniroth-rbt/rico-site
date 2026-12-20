@@ -20,7 +20,7 @@ export function StaffProductCard({ p, t, locale, currency, colourId, contact, sh
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white">
-      <Link href={`/staff/products/${p.id}${colourId ? `?colour=${colourId}` : ""}`} className="relative block aspect-[4/5] bg-neutral-100">
+      <Link href={`/staff/products/${p.id}${colourId ? `?colour=${colourId}` : ""}`} className="relative block aspect-[4/5] bg-white">
         <ProductImage path={p.thumb_path} alt={name} code={p.code} />
         <span className="absolute left-2 top-2"><Badge tone={tone}>{statusLabel}</Badge></span>
         {p.status && p.status !== "active" && <span className="absolute right-2 top-2"><Badge tone="neutral">{p.status}</Badge></span>}

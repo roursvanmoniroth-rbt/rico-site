@@ -11,7 +11,7 @@ export function ProductCard({ p, t, locale, currency, colourId }: { p: SearchRow
   const available = p.sizes.filter((s) => s.in_stock);
   return (
     <Link href={`/products/${p.code}${colourId ? `?colour=${colourId}` : ""}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-ivory-100">
+      <div className="relative aspect-[4/5] overflow-hidden bg-white ring-1 ring-ivory-200">
         <ProductImage path={p.thumb_path} alt={name} code={p.code} className="transition-transform duration-500 group-hover:scale-[1.03]" />
         {p.is_new_arrival && (
           <span className="absolute left-2 top-2 bg-white/90 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gold-600">{t.navNew}</span>

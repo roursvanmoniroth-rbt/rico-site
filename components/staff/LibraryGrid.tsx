@@ -66,7 +66,7 @@ export function LibraryGrid({ images }: { images: LibraryImage[] }) {
           <div key={img.id} className={`relative overflow-hidden rounded border bg-white ${selected.has(img.id) ? "border-ink ring-2 ring-ink" : "border-neutral-200"}`}>
             <button className="block aspect-square w-full bg-neutral-100" onClick={() => setPreview(img)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl(img.thumb_path)!} alt={img.file_name} loading="lazy" className="h-full w-full object-cover" />
+              <img src={imageUrl(img.thumb_path)!} alt={img.file_name} loading="lazy" className="h-full w-full bg-white object-contain" />
             </button>
             <input type="checkbox" checked={selected.has(img.id)} onChange={() => toggle(img.id)} className="absolute left-1.5 top-1.5 h-4 w-4 accent-ink" aria-label={`Select ${img.file_name}`} />
             <div className="p-1.5 text-[11px]">

@@ -127,7 +127,7 @@ export function ShareDialog({ open, onClose, data, t }: { open: boolean; onClose
       <div className="mb-4 flex gap-3">
         {data.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={data.imageUrl} alt="" className="h-24 w-20 rounded object-cover" />
+          <img src={data.imageUrl} alt="" className="h-24 w-20 rounded bg-white object-contain" />
         )}
         <pre className="flex-1 whitespace-pre-wrap font-sans text-xs text-ink-600">{text}</pre>
       </div>
