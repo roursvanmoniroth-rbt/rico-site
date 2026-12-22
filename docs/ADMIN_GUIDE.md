@@ -32,6 +32,8 @@ To stop someone's access, click **Disable**. Their sign-in is blocked immediatel
   Photos that don't match a code are kept as **Unlinked**. Select them, type a product code, then **Link to product**.
 - Photos are shrunk on your device before uploading, so phone uploads are quick.
 
+- **Detail pictures:** press **Add detail pictures** to add close-ups (stitching, button, fabric, size chart). They show large and uncropped under the item, and customers can tap to enlarge. Photos of type *Detail* or *Fabric close-up* are detail pictures; all other types show in the gallery at the top.
+
 ## Item details
 - On a product's **Edit** page, fill in *Details* (one per line), *Fabric*, *Size & fit* and *Care* in English and Khmer. Empty parts are hidden on the website.
 - **Write from photo** drafts the description and details from the main photo. It only fills in the form: check the text, add fabric and care from the label, then **Save changes**. A photo can't prove what a fabric is made of.
@@ -50,6 +52,9 @@ To stop someone's access, click **Disable**. Their sign-in is blocked immediatel
 - **Import stock from file:** columns `code, colour, size, branch, quantity, as_of`. `code` can be the product code (plus colour and size), the SKU (`PL-001-BLK-M`), or a mapped POS code. Results and row errors appear under **Import history**.
 - **Export CSV** downloads every product/colour/size/branch quantity.
 - Stock is not live POS data until a POS connection is built.
+
+## Layout
+**Layout** (Admin only): move, hide or show the sections of the home page and the item page; choose the banner item or upload your own banner picture; change the banner text in English and Khmer; choose how many items show per row. Press **Save layout** to update the website. **Back to the original layout** fills in the standard layout; save to use it.
 
 ## Homepage
 **New Arrivals** page: switch products in or out of *New Arrivals*, *Featured* and *Best Sellers*. Changes show on the homepage within about a minute.

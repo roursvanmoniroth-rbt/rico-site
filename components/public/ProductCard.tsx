@@ -3,12 +3,20 @@ import { ProductImage } from "@/components/ProductImage";
 import { formatPrice, sortSizes } from "@/lib/format";
 import { pick } from "@/lib/i18n/pick";
 import type { Dict, Locale } from "@/lib/i18n/dict";
+import type { Layout } from "@/lib/layout";
 import type { SearchRow } from "@/lib/types";
 
-/** Edge-to-edge tiles separated by hairlines. */
-export const PRODUCT_GRID = "grid grid-cols-2 gap-px border-y border-neutral-200 bg-neutral-200 md:grid-cols-3 xl:grid-cols-4";
+/** Edge-to-edge tiles separated by hairlines, with the number of columns the admin chose. */
+export function ProductGrid({ rows, layout, ...card }: { rows: SearchRow[]; layout: Layout; t: Dict; locale: Locale; currency: string; colourId?: string }) {
+  return (
+    <div className={`grid gap-px border-y border-neutral-200 bg-neutral-200 md:grid-cols-3 ${layout.phoneColumns === 1 ? "grid-cols-1" : "grid-cols-2"} ${layout.computerColumns === 3 ? "" : "xl:grid-cols-4"}`}>
+      {rows.map((p) => <ProductCard key={p.id} p={p} {...card} />)}
+      <GridFill count={rows.length} phone={layout.phoneColumns} computer={layout.computerColumns} />
+    </div>
+  );
+}
 
-export function ProductCard({ p, t, locale, currency, colourId }: { p: SearchRow; t: Dict; locale: Locale; currency: string; colourId?: string }) {
+function ProductCard({ p, t, locale, currency, colourId }: { p: SearchRow; t: Dict; locale: Locale; currency: string; colourId?: string }) {
   const name = pick(locale, p.name_en, p.name_km);
   const price = formatPrice(p.price, currency);
   const available = sortSizes(p.sizes.filter((s) => s.in_stock));
@@ -34,10 +42,10 @@ export function ProductCard({ p, t, locale, currency, colourId }: { p: SearchRow
 }
 
 /** Fills the last row with blank tiles so the grey grid lines don't show as a block. */
-export function GridFill({ count }: { count: number }) {
+function GridFill({ count, phone, computer }: { count: number; phone: number; computer: number }) {
   const blank = (per: number) => (per - (count % per)) % per;
-  const [two, three, four] = [blank(2), blank(3), blank(4)];
-  return Array.from({ length: Math.max(two, three, four) }, (_, i) => (
-    <div key={i} aria-hidden className={`bg-white ${i < two ? "block" : "hidden"} ${i < three ? "md:block" : "md:hidden"} ${i < four ? "xl:block" : "xl:hidden"}`} />
+  const [small, medium, large] = [blank(phone), blank(3), blank(computer)];
+  return Array.from({ length: Math.max(small, medium, large) }, (_, i) => (
+    <div key={i} aria-hidden className={`bg-white ${i < small ? "block" : "hidden"} ${i < medium ? "md:block" : "md:hidden"} ${i < large ? "xl:block" : "xl:hidden"}`} />
   ));
 }

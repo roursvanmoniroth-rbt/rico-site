@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Boxes, Building2, Images, LayoutDashboard, ListChecks, Menu, Palette, Ruler, Settings, Shirt, ShoppingBag, Sparkles, Tags, Upload, Users, X, ExternalLink,
+  Boxes, Building2, Images, LayoutDashboard, LayoutTemplate, ListChecks, Menu, Palette, Ruler, Settings, Shirt, ShoppingBag, Sparkles, Tags, Upload, Users, X, ExternalLink,
 } from "lucide-react";
 import type { Dict } from "@/lib/i18n/dict";
 import type { AppRole } from "@/lib/types";
@@ -24,6 +24,7 @@ const ITEMS: Item[] = [
   { href: "/staff/images", key: "navImages", icon: Images, roles: ["admin"] },
   { href: "/staff/staff", key: "navStaff", icon: Users, roles: ["admin"] },
   { href: "/staff/activity", key: "navActivity", icon: ListChecks, roles: ["admin", "stock_manager"] },
+  { href: "/staff/design", key: "navLayout", icon: LayoutTemplate, roles: ["admin"] },
   { href: "/staff/settings", key: "navSettings", icon: Settings, roles: ["admin"] },
 ];
 

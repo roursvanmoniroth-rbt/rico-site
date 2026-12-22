@@ -1,3 +1,5 @@
+import type { Layout } from "@/lib/layout";
+
 export type AppRole = "admin" | "stock_manager" | "staff";
 export type ProductStatus = "draft" | "active" | "archived";
 export type ImageType = "front" | "back" | "side" | "fabric" | "detail" | "colour" | "other";
@@ -62,6 +64,8 @@ export interface PublicSettings {
   bank_details: string;
   /** KHQR picture in the product-images bucket */
   khqr_path: string;
+  /** Order and visibility of page sections, changed under Layout */
+  layout: Layout;
   /** Extra contact links shown with the contact buttons, e.g. a Telegram channel or a second Facebook page */
   extra_links?: { label_en: string; label_km: string; url: string }[];
 }
