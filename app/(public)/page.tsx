@@ -38,10 +38,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="grid bg-gold-800 text-white lg:min-h-[620px] lg:grid-cols-2">
+      <section className="grid bg-gold-800 text-white lg:grid-cols-[minmax(0,1fr)_min(43%,44rem)]">
         {hero && (
-          <Link href={`/products/${hero.code}`} className="relative block aspect-square overflow-hidden bg-tile lg:order-2 lg:aspect-auto">
-            <ProductImage path={hero.image_path} alt={pick(locale, hero.name_en, hero.name_km)} className="!object-cover lg:absolute lg:inset-0" />
+          <Link href={`/products/${hero.code}`} className="relative block aspect-square overflow-hidden bg-tile lg:order-2">
+            <ProductImage path={hero.image_path} alt={pick(locale, hero.name_en, hero.name_km)} className="!object-cover" />
           </Link>
         )}
         <div className="flex flex-col justify-center px-6 py-14 sm:px-10 lg:px-16">
