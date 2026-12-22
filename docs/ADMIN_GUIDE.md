@@ -32,6 +32,18 @@ To stop someone's access, click **Disable**. Their sign-in is blocked immediatel
   Photos that don't match a code are kept as **Unlinked**. Select them, type a product code, then **Link to product**.
 - Photos are shrunk on your device before uploading, so phone uploads are quick.
 
+## Item details
+- On a product's **Edit** page, fill in *Details* (one per line), *Fabric*, *Size & fit* and *Care* in English and Khmer. Empty parts are hidden on the website.
+- **Write from photo** drafts the description and details from the main photo. It only fills in the form: check the text, add fabric and care from the label, then **Save changes**. A photo can't prove what a fabric is made of.
+- This button needs an Anthropic API key: create one at platform.claude.com, then add it in Vercel → Project → Settings → Environment Variables as `ANTHROPIC_API_KEY` and redeploy. Each draft is billed to that Anthropic account. It uses Claude Opus 5.6, which keeps requests for 30 days, and moves to another Claude model if a request is declined.
+- A price of **0** means "no price yet": customers see *Price on request* and can't add the item to their bag.
+
+## Web orders
+- **Settings → Ordering** turns ordering on the website and on Telegram on or off. When both are on, the customer chooses.
+- **Settings → Payment for web orders:** switch cash on delivery and bank transfer / KHQR on or off, and add your bank details and KHQR picture. The website does not collect or check payments.
+- New orders appear under **Web Orders** (the green number counts new ones; reload the page to refresh it). Call the customer, then press **Confirm**, and **Mark completed** when it is delivered. All staff can see orders.
+- Orders do not change stock. Update stock when you sell the item.
+
 ## Stock
 - Open a product (or **Stock Availability** → search) → choose a colour → type the counts in the Size × Branch table → **Save**. Changed cells turn gold. Zero shows in red.
 - If someone else saved the same product while you were typing, your save is refused and the table reloads. Check the numbers and save again.

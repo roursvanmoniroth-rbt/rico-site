@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 
 const KEYS = ["brand_name", "show_prices", "currency_symbol", "contact_phone", "telegram_username", "messenger_username",
-  "facebook_url", "contact_email", "contact_address_en", "contact_address_km", "store_hours"] as const;
+  "facebook_url", "contact_email", "contact_address_en", "contact_address_km", "store_hours",
+  "order_web", "order_telegram", "pay_cod", "pay_bank", "bank_details", "khqr_path"] as const;
 
 export async function saveSettings(values: Record<string, string | boolean>): Promise<{ ok: boolean; error?: string }> {
   try {

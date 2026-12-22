@@ -10,6 +10,8 @@ export interface ProductInput {
   id?: string;
   code: string; name_en: string; name_km: string; category_id: string;
   description_en: string; description_km: string; price: number; status: ProductStatus;
+  features_en: string; features_km: string; fabric_en: string; fabric_km: string;
+  fit_en: string; fit_km: string; care_en: string; care_km: string;
   is_new_arrival: boolean; is_featured: boolean; is_best_seller: boolean;
   colour_ids: string[]; size_ids: string[];
 }
@@ -32,6 +34,8 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
     const row = {
       code, name_en: input.name_en.trim(), name_km: input.name_km.trim(), category_id: input.category_id,
       description_en: input.description_en, description_km: input.description_km, price: input.price, status: input.status,
+      features_en: input.features_en, features_km: input.features_km, fabric_en: input.fabric_en, fabric_km: input.fabric_km,
+      fit_en: input.fit_en, fit_km: input.fit_km, care_en: input.care_en, care_km: input.care_km,
       is_new_arrival: input.is_new_arrival, is_featured: input.is_featured, is_best_seller: input.is_best_seller,
     };
     let id = input.id;

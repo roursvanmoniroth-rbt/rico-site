@@ -11,6 +11,15 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   return (data ?? []) as Category[];
 });
 
+/** Active categories that have at least one product on the website. */
+export const getShopCategories = cache(async (): Promise<Category[]> => {
+  const supabase = await createClient();
+  const [all, { data, error }] = await Promise.all([getCategories(), supabase.rpc("public_category_counts")]);
+  if (error) return all;
+  const used = new Set((data as { category_id: string }[]).map((r) => r.category_id));
+  return all.filter((c) => used.has(c.id));
+});
+
 export const getAllCategories = cache(async (): Promise<Category[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("categories").select("*").order("sort_order");
@@ -75,7 +84,11 @@ export async function searchPublic(p: PublicSearchParams): Promise<{ rows: Searc
 
 export interface PublicProductDetail {
   id: string; code: string; name_en: string; name_km: string; description_en: string; description_km: string;
+  features_en: string; features_km: string; fabric_en: string; fabric_km: string;
+  fit_en: string; fit_km: string; care_en: string; care_km: string;
   price: number | null; is_new_arrival: boolean;
+  /** False until the admin enters a price above 0. Known even when prices are hidden. */
+  has_price: boolean;
   category: { id: string; slug: string; name_en: string; name_km: string };
   images: { id: string; path: string; thumb: string; type: string; colour_id: string | null }[];
   variants: { colour_id: string; size_id: string; in_stock: boolean }[];

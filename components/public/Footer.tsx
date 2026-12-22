@@ -8,7 +8,7 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
   const address = pick(locale, s.contact_address_en, s.contact_address_km);
   return (
     <>
-    <section className="mt-20 bg-gold-800" aria-label={s.brand_name}>
+    <section className="bg-gold-800" aria-label={s.brand_name}>
       <Image
         src="/brand/shop-front.jpg"
         alt={s.brand_name}
@@ -18,7 +18,7 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
         className="mx-auto h-auto w-full max-w-7xl"
       />
     </section>
-    <footer className="border-t border-ivory-200 bg-gold-800 text-neutral-200">
+    <footer className="bg-gold-800 text-neutral-200">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <Image src="/brand/logo.png" alt={s.brand_name} width={160} height={160} className="h-36 w-36" />
@@ -26,7 +26,7 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
           {s.store_hours && <p className="mt-2 text-sm">{s.store_hours}</p>}
         </div>
         <div>
-          <p className="mb-3 text-xs uppercase tracking-widest text-green-300">{t.categories}</p>
+          <p className="mb-3 font-display text-2xl text-white">{t.categories}</p>
           <ul className="grid grid-cols-2 gap-y-2 text-sm">
             {categories.map((c) => (
               <li key={c.id}><Link href={`/products?category=${c.slug}`} className="hover:text-white">{pick(locale, c.name_en, c.name_km)}</Link></li>
@@ -34,7 +34,7 @@ export function Footer({ t, locale, s, categories }: { t: Dict; locale: Locale; 
           </ul>
         </div>
         <div className="text-sm">
-          <p className="mb-3 text-xs uppercase tracking-widest text-green-300">{t.contactUs}</p>
+          <p className="mb-3 font-display text-2xl text-white">{t.contactUs}</p>
           {s.contact_phone && <p>{s.contact_phone}</p>}
           {s.contact_email && <p>{s.contact_email}</p>}
           {s.facebook_url && <a href={s.facebook_url} className="block hover:text-white" target="_blank" rel="noopener noreferrer">Facebook</a>}

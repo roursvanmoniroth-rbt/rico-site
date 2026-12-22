@@ -9,6 +9,9 @@ import { getAllCategories, getCategorySizes, getColours, getSizes } from "@/lib/
 import { getStaffProduct } from "@/lib/staff-data";
 import type { Product, ProductImage } from "@/lib/types";
 
+// "Write from photo" runs as a server action on this page and can take a while
+export const maxDuration = 120;
+
 export default async function EditProduct({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   await requireStaff(["admin"]);
   const { id } = await params;
@@ -23,14 +26,14 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     <div className="space-y-6">
       <Link href={`/staff/products/${id}`} className="inline-flex items-center gap-1 text-sm text-ink-400 hover:text-ink"><ChevronLeft className="h-4 w-4" /> {p.code}</Link>
       <PageHeader title={`Edit ${p.code}`} description={`Created ${new Date(p.created_at).toLocaleString("en-GB")} · Last updated ${new Date(p.updated_at).toLocaleString("en-GB")}`} />
-      {sp.created && <Notice tone="success">Product created. Now add photos below, then enter stock on the product page.</Notice>}
+      {sp.created && <Notice tone="success">Product created. Now add photos below. You can then use “Write from photo” to draft the details, and enter stock on the product page.</Notice>}
       <Card>
         <CardHeader title="Photos" description="Front, back, side, fabric close-up, details and colour variations." />
         <div className="p-5">
           <ImageManager productId={p.id} productCode={p.code} images={data.images as ProductImage[]} colours={colours.filter((c) => colourIds.includes(c.id))} />
         </div>
       </Card>
-      <ProductForm product={p} activeColourIds={colourIds} activeSizeIds={sizeIds} categories={categories} colours={colours} sizes={sizes} categorySizes={categorySizes} />
+      <ProductForm product={p} hasPhoto={data.images.length > 0} activeColourIds={colourIds} activeSizeIds={sizeIds} categories={categories} colours={colours} sizes={sizes} categorySizes={categorySizes} />
     </div>
   );
 }

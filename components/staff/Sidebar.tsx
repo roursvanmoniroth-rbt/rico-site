@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Boxes, Building2, Images, LayoutDashboard, ListChecks, Menu, Palette, Ruler, Settings, Shirt, Sparkles, Tags, Upload, Users, X, ExternalLink,
+  Boxes, Building2, Images, LayoutDashboard, ListChecks, Menu, Palette, Ruler, Settings, Shirt, ShoppingBag, Sparkles, Tags, Upload, Users, X, ExternalLink,
 } from "lucide-react";
 import type { Dict } from "@/lib/i18n/dict";
 import type { AppRole } from "@/lib/types";
@@ -13,6 +13,7 @@ type Item = { href: string; key: keyof Dict; icon: React.ElementType; roles?: Ap
 const ITEMS: Item[] = [
   { href: "/staff", key: "navOverview", icon: LayoutDashboard },
   { href: "/staff/products", key: "navProducts", icon: Shirt },
+  { href: "/staff/orders", key: "navOrders", icon: ShoppingBag },
   { href: "/staff/categories", key: "navCategories", icon: Tags, roles: ["admin"] },
   { href: "/staff/sizes", key: "navSizes", icon: Ruler, roles: ["admin"] },
   { href: "/staff/colours", key: "navColours", icon: Palette, roles: ["admin"] },
@@ -26,7 +27,7 @@ const ITEMS: Item[] = [
   { href: "/staff/settings", key: "navSettings", icon: Settings, roles: ["admin"] },
 ];
 
-export function Sidebar({ t, role, brand }: { t: Dict; role: AppRole; brand: string }) {
+export function Sidebar({ t, role, brand, newOrders }: { t: Dict; role: AppRole; brand: string; newOrders: number }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const items = ITEMS.filter((i) => !i.roles || i.roles.includes(role));
@@ -38,6 +39,7 @@ export function Sidebar({ t, role, brand }: { t: Dict; role: AppRole; brand: str
         <Link key={i.href} href={i.href} onClick={() => setOpen(false)}
           className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm ${isActive(i.href) ? "bg-white/10 text-white" : "text-neutral-400 hover:bg-white/5 hover:text-white"}`}>
           <i.icon className="h-4 w-4" /> {t[i.key]}
+          {i.key === "navOrders" && newOrders > 0 && <span className="ml-auto rounded-full bg-gold px-2 py-0.5 text-xs font-medium text-white">{newOrders}</span>}
         </Link>
       ))}
       <a href="/" target="_blank" className="mt-4 flex items-center gap-3 rounded-md px-3 py-2 text-sm text-neutral-500 hover:text-white">

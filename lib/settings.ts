@@ -15,6 +15,12 @@ const DEFAULTS: PublicSettings = {
   contact_address_en: "",
   contact_address_km: "",
   store_hours: "",
+  order_web: true,
+  order_telegram: true,
+  pay_cod: true,
+  pay_bank: true,
+  bank_details: "",
+  khqr_path: "",
   extra_links: [],
 };
 

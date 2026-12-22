@@ -12,12 +12,12 @@ export function LanguageSwitcher({ locale, className = "" }: { locale: "en" | "k
       router.refresh();
     });
   return (
-    <div className={`inline-flex overflow-hidden rounded-full border border-neutral-300 text-xs ${pending ? "opacity-60" : ""} ${className}`} role="group" aria-label="Language">
+    <div className={`inline-flex overflow-hidden border border-neutral-300 text-xs ${pending ? "opacity-60" : ""} ${className}`} role="group" aria-label="Language">
       {(["en", "km"] as const).map((l) => (
         <button
           key={l}
           onClick={() => change(l)}
-          className={`px-3 py-1 ${locale === l ? "bg-ink text-white" : "bg-white text-ink hover:bg-neutral-50"}`}
+          className={`min-h-9 px-3 py-1 ${locale === l ? "bg-gold-800 text-white" : "bg-white text-ink hover:bg-neutral-50"}`}
           aria-pressed={locale === l}
         >
           {l === "en" ? "EN" : "ខ្មែរ"}

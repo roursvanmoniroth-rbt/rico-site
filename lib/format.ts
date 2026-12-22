@@ -15,6 +15,12 @@ export function productUrl(code: string, colourId?: string | null) {
   return `${SITE_URL}/products/${encodeURIComponent(code)}${colourId ? `?colour=${colourId}` : ""}`;
 }
 
+/** Letter sizes first, in the admin's order, then number sizes from small to large (28, 29, 30…). */
+export function sortSizes<T extends { label: string }>(sizes: T[]): T[] {
+  const isNumber = (s: T) => /^\d+$/.test(s.label);
+  return [...sizes.filter((s) => !isNumber(s)), ...sizes.filter(isNumber).sort((a, b) => Number(a.label) - Number(b.label))];
+}
+
 export function telegramLink(username: string) {
   const u = username.replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
   return u ? `https://t.me/${u}` : null;

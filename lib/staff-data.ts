@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Order, OrderStatus } from "@/lib/types";
 
 export interface ActivityRow {
   id: number; action: string; entity_type: string; entity_id: string; summary: string; created_at: string;
@@ -37,4 +38,21 @@ export async function getStaffProduct(id: string) {
     stock.push(...((data ?? []) as StockCell[]));
   }
   return { product, variants: (variants ?? []) as VariantRow[], images: images ?? [], stock };
+}
+
+export async function countNewOrders(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "new");
+  return count ?? 0;
+}
+
+export const ORDERS_PAGE_SIZE = 30;
+
+export async function getOrders(status: OrderStatus | undefined, page: number): Promise<{ orders: Order[]; total: number; error?: string }> {
+  const supabase = await createClient();
+  const from = (page - 1) * ORDERS_PAGE_SIZE;
+  let q = supabase.from("orders").select("*, order_items(*)", { count: "exact" }).order("created_at", { ascending: false }).range(from, from + ORDERS_PAGE_SIZE - 1);
+  if (status) q = q.eq("status", status);
+  const { data, count, error } = await q;
+  return { orders: (data ?? []) as Order[], total: count ?? 0, error: error?.message };
 }

@@ -1,48 +1,51 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Search } from "lucide-react";
+import { BagLink } from "./BagLink";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { MenuDrawer } from "./MenuDrawer";
 import type { Dict, Locale } from "@/lib/i18n/dict";
+import type { Category, PublicSettings } from "@/lib/types";
+import { pick } from "@/lib/i18n/pick";
 
-export function Logo({ brand }: { brand: string }) {
-  return (
-    <Link href="/" className="flex shrink-0 items-center" aria-label={brand}>
-      <Image src="/brand/logo.png" alt={brand} width={128} height={128} priority className="h-20 w-20 sm:h-28 sm:w-28" />
-    </Link>
+export function Header({ t, locale, s, categories }: { t: Dict; locale: Locale; s: PublicSettings; categories: Category[] }) {
+  const links = [
+    { href: "/products?flag=new", label: t.navNew },
+    { href: "/products", label: t.allProducts },
+    ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: pick(locale, c.name_en, c.name_km) })),
+    { href: "/#contact", label: t.navContact },
+  ];
+  const search = (className: string) => (
+    <form action="/products" className={`relative ${className}`} role="search">
+      <Search className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-ink-400" strokeWidth={1.5} />
+      <input name="q" placeholder={t.searchPlaceholder} aria-label={t.search}
+        className="h-11 w-full border border-neutral-300 bg-white pl-11 pr-3 text-base placeholder:text-ink-400 focus:border-gold focus:outline-none lg:text-sm" />
+    </form>
   );
-}
-
-export function Header({ t, locale, brand, q }: { t: Dict; locale: Locale; brand: string; q?: string }) {
   return (
-    <header className="sticky top-0 z-40 border-b-4 border-gold bg-ivory/95 backdrop-blur">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-24 items-center justify-between gap-4 sm:h-32">
-          <nav className="hidden flex-1 gap-6 text-sm md:flex">
-            <Link href="/products" className="hover:text-gold-600">{t.navShop}</Link>
-            <Link href="/products?flag=new" className="hover:text-gold-600">{t.navNew}</Link>
-            <Link href="/#contact" className="hover:text-gold-600">{t.navContact}</Link>
+    <>
+      {(s.contact_phone || s.store_hours) && (
+        <p className="bg-gold-800 px-4 py-2 text-center text-xs text-white sm:text-sm">
+          {[s.store_hours, s.contact_phone].filter(Boolean).join("  ·  ")}
+        </p>
+      )}
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white">
+        <div className="flex h-20 items-center gap-3 px-4 sm:px-6 lg:h-28 lg:gap-6 lg:px-10">
+          <Link href="/" className="shrink-0" aria-label={s.brand_name}>
+            <Image src="/brand/logo.png" alt={s.brand_name} width={192} height={192} priority className="h-16 w-16 lg:h-24 lg:w-24" />
+          </Link>
+          <nav className="hidden flex-1 flex-wrap gap-x-6 gap-y-1 text-[15px] lg:flex" aria-label={t.menu}>
+            {links.map((l) => <Link key={l.href} href={l.href} className="underline-offset-8 hover:text-gold hover:underline">{l.label}</Link>)}
           </nav>
-          <Logo brand={brand} />
-          <div className="flex flex-1 items-center justify-end gap-3">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {search("mr-2 hidden w-64 lg:block")}
             <LanguageSwitcher locale={locale} />
+            {s.order_web && <BagLink label={t.bag} />}
+            <MenuDrawer links={links} title={t.menu} closeLabel={t.close} />
           </div>
         </div>
-        <form action="/products" className="relative pb-3">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-300" />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder={t.searchPlaceholder}
-            className="h-9 w-full rounded-full border border-ivory-200 bg-white pl-9 pr-4 text-sm focus:border-gold focus:outline-none"
-            aria-label={t.search}
-          />
-        </form>
-        <nav className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-3 text-sm scrollbar-none md:hidden">
-          <Link href="/products" className="shrink-0">{t.navShop}</Link>
-          <Link href="/products?flag=new" className="shrink-0">{t.navNew}</Link>
-          <Link href="/#contact" className="shrink-0">{t.navContact}</Link>
-        </nav>
-      </div>
-    </header>
+        {search("mx-4 mb-3 sm:mx-6 lg:hidden")}
+      </header>
+    </>
   );
 }

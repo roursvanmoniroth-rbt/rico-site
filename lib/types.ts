@@ -33,6 +33,8 @@ export interface Product {
   description_en: string; description_km: string; price: number; status: ProductStatus;
   is_new_arrival: boolean; is_featured: boolean; is_best_seller: boolean;
   created_at: string; updated_at: string;
+  features_en: string; features_km: string; fabric_en: string; fabric_km: string;
+  fit_en: string; fit_km: string; care_en: string; care_km: string;
 }
 
 export interface ProductImage {
@@ -52,6 +54,25 @@ export interface PublicSettings {
   contact_address_en: string;
   contact_address_km: string;
   store_hours: string;
+  /** Ordering switches, changed by the admin under Settings */
+  order_web: boolean;
+  order_telegram: boolean;
+  pay_cod: boolean;
+  pay_bank: boolean;
+  bank_details: string;
+  /** KHQR picture in the product-images bucket */
+  khqr_path: string;
   /** Extra contact links shown with the contact buttons, e.g. a Telegram channel or a second Facebook page */
   extra_links?: { label_en: string; label_km: string; url: string }[];
+}
+
+export type OrderStatus = "new" | "confirmed" | "completed" | "cancelled";
+
+export interface OrderItem { id: number; code: string; name: string; colour: string; size: string; quantity: number; unit_price: number }
+
+export interface Order {
+  id: string; number: string; customer_name: string; phone: string;
+  method: "delivery" | "pickup"; payment: "cod" | "bank";
+  address: string; note: string; status: OrderStatus; created_at: string;
+  order_items: OrderItem[];
 }

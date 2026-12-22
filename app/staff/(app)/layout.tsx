@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/public/LanguageSwitcher";
 import { requireStaff } from "@/lib/auth";
 import { getDict } from "@/lib/i18n/server";
 import { getPublicSettings } from "@/lib/settings";
+import { countNewOrders } from "@/lib/staff-data";
 import { signOut } from "@/lib/actions/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/SetupNotice";
@@ -13,11 +14,11 @@ export const dynamic = "force-dynamic";
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured()) return <SetupNotice />;
   const user = await requireStaff();
-  const [{ t, locale }, s] = await Promise.all([getDict(), getPublicSettings()]);
+  const [{ t, locale }, s, newOrders] = await Promise.all([getDict(), getPublicSettings(), countNewOrders()]);
   const roleLabel = user.role === "admin" ? t.roleAdmin : user.role === "stock_manager" ? t.roleStockManager : t.roleStaff;
   return (
     <div className="min-h-screen bg-neutral-50">
-      <Sidebar t={t} role={user.role} brand={s.brand_name} />
+      <Sidebar t={t} role={user.role} brand={s.brand_name} newOrders={newOrders} />
       <div className="lg:pl-60">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white px-4 pl-14 lg:pl-6">
           <form action="/staff/products" className="relative flex-1 max-w-xl">

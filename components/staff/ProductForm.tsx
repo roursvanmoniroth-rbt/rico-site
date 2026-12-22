@@ -1,21 +1,24 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
-import { Archive, Trash2 } from "lucide-react";
+import { Fragment, useMemo, useState, useTransition } from "react";
+import { Archive, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, Notice } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { draftDetails } from "@/lib/actions/draft-details";
 import { deleteProduct, saveProduct, setProductStatus, type ProductInput } from "@/lib/actions/products";
 import type { Category, Colour, Product, Size } from "@/lib/types";
 
-export function ProductForm({ product, activeColourIds = [], activeSizeIds = [], categories, colours, sizes, categorySizes }: {
-  product?: Product; activeColourIds?: string[]; activeSizeIds?: string[];
+export function ProductForm({ product, activeColourIds = [], activeSizeIds = [], categories, colours, sizes, categorySizes, hasPhoto = false }: {
+  product?: Product; hasPhoto?: boolean; activeColourIds?: string[]; activeSizeIds?: string[];
   categories: Category[]; colours: Colour[]; sizes: Size[]; categorySizes: Record<string, string[]>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [drafting, startDraft] = useTransition();
+  const [toCheck, setToCheck] = useState<string[] | null>(null);
   const [f, setF] = useState<ProductInput>({
     id: product?.id,
     code: product?.code ?? "",
@@ -24,6 +27,14 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
     category_id: product?.category_id ?? "",
     description_en: product?.description_en ?? "",
     description_km: product?.description_km ?? "",
+    features_en: product?.features_en ?? "",
+    features_km: product?.features_km ?? "",
+    fabric_en: product?.fabric_en ?? "",
+    fabric_km: product?.fabric_km ?? "",
+    fit_en: product?.fit_en ?? "",
+    fit_km: product?.fit_km ?? "",
+    care_en: product?.care_en ?? "",
+    care_km: product?.care_km ?? "",
     price: product ? Number(product.price) : 0,
     status: product?.status ?? "active",
     is_new_arrival: product?.is_new_arrival ?? true,
@@ -51,6 +62,22 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
     set("category_id", id);
     // New product: preselect the category's standard sizes
     if (!product && categorySizes[id]) setF((x) => ({ ...x, category_id: id, size_ids: [...categorySizes[id]] }));
+  };
+
+  // Fills the form only. Nothing reaches the website until the admin checks the text and saves.
+  const writeFromPhoto = () => {
+    if (!product) return;
+    const text = [f.description_en, f.description_km, f.features_en, f.features_km, f.fabric_en, f.fabric_km, f.fit_en, f.fit_km, f.care_en, f.care_km];
+    if (text.some((x) => x.trim()) && !confirm("Replace the description and details in this form with a new draft?")) return;
+    setError(null);
+    startDraft(async () => {
+      const r = await draftDetails(product.id);
+      if (!r.ok) return setError(r.error);
+      const { to_check, ...fields } = r.draft;
+      setSaved(false);
+      setF((x) => ({ ...x, ...fields }));
+      setToCheck(to_check);
+    });
   };
 
   const submit = (e: React.FormEvent) => {
@@ -85,7 +112,7 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
           <Field label="Name (Khmer)"><Input value={f.name_km} onChange={(e) => set("name_km", e.target.value)} lang="km" /></Field>
           <Field label="Description (English)"><Textarea value={f.description_en} onChange={(e) => set("description_en", e.target.value)} /></Field>
           <Field label="Description (Khmer)"><Textarea value={f.description_km} onChange={(e) => set("description_km", e.target.value)} lang="km" /></Field>
-          <Field label="Selling price *">
+          <Field label="Selling price *" hint="0 = no price yet: customers see “Price on request” and can’t order it on the website.">
             <Input type="number" min={0} step="0.01" value={Number.isFinite(f.price) ? f.price : ""} onChange={(e) => set("price", e.target.value === "" ? NaN : Number(e.target.value))} required />
           </Field>
           <Field label="Status" hint="Only Active products appear on the public website.">
@@ -102,6 +129,32 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
               </label>
             ))}
           </div>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Item details" description="Shown on the item page. Empty parts are hidden."
+          action={product && (
+            <Button type="button" variant="gold" disabled={!hasPhoto || drafting} title={hasPhoto ? undefined : "Add a photo first"} onClick={writeFromPhoto}>
+              {drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {drafting ? "Writing…" : "Write from photo"}
+            </Button>
+          )} />
+        <div className="grid gap-4 p-5 sm:grid-cols-2">
+          {!product && <p className="text-sm text-ink-400 sm:col-span-2">Save the product and add one photo. Then these can be written from the photo for you to check.</p>}
+          {toCheck && (
+            <div className="sm:col-span-2">
+              <Notice tone="warn">
+                <p className="font-medium">This is a draft. Check it, then save.</p>
+                {toCheck.length > 0 && <ul className="mt-1 list-disc pl-5">{toCheck.map((x) => <li key={x}>{x}</li>)}</ul>}
+              </Notice>
+            </div>
+          )}
+          {([["features", "Details", "One per line"], ["fabric", "Fabric", "Copy it from the label, e.g. Cotton 98%, elastane 2%"], ["fit", "Size & fit", ""], ["care", "Care", "Copy it from the label"]] as const).map(([k, label, hint]) => (
+            <Fragment key={k}>
+              <Field label={`${label} (English)`} hint={hint || undefined}><Textarea value={f[`${k}_en`]} onChange={(e) => set(`${k}_en`, e.target.value)} /></Field>
+              <Field label={`${label} (Khmer)`}><Textarea value={f[`${k}_km`]} onChange={(e) => set(`${k}_km`, e.target.value)} lang="km" /></Field>
+            </Fragment>
+          ))}
         </div>
       </Card>
 

@@ -3,7 +3,7 @@
 A public menswear catalogue plus a private staff dashboard, sharing one product database.
 It runs **alongside** your existing POS and does not replace it.
 
-- **Public website** (`/`): browse, search, filter by category / colour / size / price, product pages with photos and sizes, Telegram / Messenger / call buttons, shareable links with photo previews. Customers don't need an account. English / Khmer.
+- **Public website** (`/`): browse, search, filter by category / colour / size / price, detailed product pages, bag and web orders, Telegram / Messenger / call buttons, shareable links with photo previews. Customers don't need an account. English / Khmer.
 - **Staff dashboard** (`/staff`): find any product in seconds (category → colour → size → in stock → branch), share it to customers, stock by Product → Colour → Size → Branch, product and photo management, CSV/Excel import, staff roles, activity log.
 
 Guides: [Admin guide](docs/ADMIN_GUIDE.md) · [Staff guide](docs/STAFF_GUIDE.md)
@@ -49,6 +49,8 @@ lib/
 supabase/
   migrations/0001_schema.sql   Tables, indexes, security rules, search & import functions
   migrations/0002_storage.sql  Image bucket + storage permissions
+  migrations/0003_hardening.sql  Function permissions
+  migrations/0004_details_and_orders.sql  Item details, web orders, ordering and payment settings
   seed.sql                     Categories, sizes, colours, settings + DEMO products/branches/stock
   scripts/load-test-3000.sql   Optional: 3,000 generated products to test speed
 public/templates/           CSV templates for product and stock imports
@@ -91,6 +93,7 @@ Copy `.env.example` to `.env.local` (local) and add the same in Vercel → Proje
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page → `anon` `public` key | safe for the browser |
 | `SUPABASE_SERVICE_ROLE_KEY` | same page → `service_role` key | **secret** — server only; used only to create/disable staff logins |
 | `NEXT_PUBLIC_SITE_URL` | your website address, e.g. `https://www.example.com` | used in shared links and previews |
+| `ANTHROPIC_API_KEY` | platform.claude.com → API keys | optional, **secret** — switches on “Write from photo” |
 | `POS_API_BASE_URL`, `POS_API_KEY` | from your POS vendor | leave empty until POS integration is built |
 
 ## 5. Installation (Supabase)

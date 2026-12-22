@@ -30,7 +30,7 @@ export function shareText(d: ShareData, t: Dict) {
     .join("\n");
 }
 
-export function ShareButton({ data, t, variant = "icon" }: { data: ShareData; t: Dict; variant?: "icon" | "full" }) {
+export function ShareButton({ data, t, variant = "icon" }: { data: ShareData; t: Dict; variant?: "icon" | "full" | "link" }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -44,6 +44,8 @@ export function ShareButton({ data, t, variant = "icon" }: { data: ShareData; t:
         className={
           variant === "icon"
             ? "inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-3 text-xs font-medium text-white hover:bg-ink-600"
+            : variant === "link"
+            ? "inline-flex min-h-11 items-center gap-2 text-[15px] underline underline-offset-4 hover:text-gold"
             : "inline-flex h-11 items-center justify-center gap-2 rounded-md border border-ink px-5 text-sm hover:bg-ink hover:text-white"
         }
         aria-label={t.share}

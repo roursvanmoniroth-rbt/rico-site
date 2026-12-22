@@ -3,6 +3,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import type { Dict, Locale } from "@/lib/i18n/dict";
+import { sortSizes } from "@/lib/format";
 import { pick } from "@/lib/i18n/pick";
 import type { Branch, Category, Colour, Size } from "@/lib/types";
 
@@ -61,7 +62,7 @@ export function CatalogFilters(props: {
 
   const sizeList = currentCat && categorySizes[currentCat.id]?.length
     ? categorySizes[currentCat.id].map((id) => sizes.find((s) => s.id === id)).filter(Boolean) as Size[]
-    : sizes;
+    : sortSizes(sizes);
 
   const chip = (active: boolean) =>
     `shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors ${active ? "border-ink bg-ink text-white" : "border-neutral-300 bg-white hover:border-ink"}`;
@@ -126,7 +127,7 @@ export function CatalogFilters(props: {
       </div>
 
       {/* Row: stock / branch / price / sort */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className={`grid grid-cols-2 gap-3 ${mode === "staff" ? "md:grid-cols-5" : ""}`}>
         {mode === "staff" ? (
           <label className="text-xs text-ink-400">
             {t.stock}
@@ -157,7 +158,7 @@ export function CatalogFilters(props: {
         )}
 
         {showPrice && (
-          <div className="col-span-2 flex items-end gap-2 md:col-span-1">
+          <div className={`col-span-2 flex items-end gap-2 ${mode === "staff" ? "md:col-span-1" : ""}`}>
             <label className="flex-1 text-xs text-ink-400">
               {t.minPrice}
               <input type="number" min={0} inputMode="decimal" defaultValue={sp.get("min") ?? ""} onBlur={(e) => update({ min: e.target.value || null })} className="mt-1 h-10 w-full rounded-md border border-neutral-300 px-2 text-sm text-ink" />
