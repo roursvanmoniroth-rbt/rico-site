@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Loader2, RefreshCw, Star, Trash2, Upload } from "lucide-react";
+import { Images, Loader2, RefreshCw, Star, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
 import { deleteImages, registerImages, replaceImageFile, setPrimaryImage, updateImage } from "@/lib/actions/products";
@@ -23,6 +23,7 @@ export const IMAGE_TYPES: { value: ImageType; label: string }[] = [
 export function ImageManager({ productId, productCode, images, colours }: { productId: string; productCode: string; images: ProductImage[]; colours: Colour[] }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const detailInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
   const [replacing, setReplacing] = useState<string | null>(null);
   const [colourForUpload, setColourForUpload] = useState<string>("");
@@ -31,14 +32,14 @@ export function ImageManager({ productId, productCode, images, colours }: { prod
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const upload = async (files: FileList | null) => {
+  const upload = async (files: FileList | null, type: ImageType) => {
     if (!files?.length) return;
     setError(null);
     const list = Array.from(files);
     setProgress(`Uploading 0 / ${list.length}…`);
     try {
       const uploaded = await pool(list, 3, (f) => uploadProductImage(f, `products/${productCode}`), (n) => setProgress(`Uploading ${n} / ${list.length}…`));
-      const r = await registerImages(uploaded.map((u) => ({ ...u, product_id: productId, colour_id: colourForUpload || null, image_type: typeForUpload })));
+      const r = await registerImages(uploaded.map((u) => ({ ...u, product_id: productId, colour_id: colourForUpload || null, image_type: type })));
       if (!r.ok) setError(r.error);
       router.refresh();
     } catch (e) {
@@ -46,6 +47,7 @@ export function ImageManager({ productId, productCode, images, colours }: { prod
     } finally {
       setProgress(null);
       if (input.current) input.current.value = "";
+      if (detailInput.current) detailInput.current.value = "";
     }
   };
 
@@ -90,10 +92,13 @@ export function ImageManager({ productId, productCode, images, colours }: { prod
             {colours.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
           </select>
         </label>
-        <input ref={input} type="file" accept="image/*,.jfif,.heic,.heif" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
+        <input ref={input} type="file" accept="image/*,.jfif,.heic,.heif" multiple className="hidden" onChange={(e) => upload(e.target.files, typeForUpload)} />
+        <input ref={detailInput} type="file" accept="image/*,.jfif,.heic,.heif" multiple className="hidden" onChange={(e) => upload(e.target.files, "detail")} />
         <Button type="button" onClick={() => input.current?.click()} disabled={!!progress}>
           {progress ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {progress ?? "Upload photos"}
         </Button>
+        <Button type="button" variant="outline" onClick={() => detailInput.current?.click()} disabled={!!progress}><Images className="h-4 w-4" /> Add detail pictures</Button>
+        <p className="w-full text-xs text-ink-400"><strong>Detail pictures</strong> (types “Detail” and “Fabric close-up”) show large under the item when a customer opens it. Other types show in the photo gallery at the top. <span lang="km">រូបភាពលម្អិតបង្ហាញធំៗនៅខាងក្រោមទំនិញ។</span></p>
         <p className="w-full text-xs text-ink-400">Photos are resized on your device (max 1600px) and a thumbnail is created automatically. Works from phone camera rolls.</p>
       </div>
       <input ref={replaceInput} type="file" accept="image/*" className="hidden" onChange={(e) => replace(e.target.files)} />

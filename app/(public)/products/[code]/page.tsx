@@ -1,16 +1,19 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronDown, Phone } from "lucide-react";
 import { OrderPanel } from "@/components/public/OrderPanel";
+import { DetailPictures } from "@/components/public/DetailPictures";
 import { PhotoViewer } from "@/components/public/PhotoViewer";
-import { GridFill, PRODUCT_GRID, ProductCard } from "@/components/public/ProductCard";
+import { ProductGrid } from "@/components/public/ProductCard";
 import { ShareButton } from "@/components/ShareDialog";
 import { getDict } from "@/lib/i18n/server";
 import { getPublicSettings } from "@/lib/settings";
 import { getPublicProduct, searchPublic } from "@/lib/catalog";
 import { formatPrice, imageUrl, productUrl, sortSizes, telegramLink } from "@/lib/format";
 import { pick } from "@/lib/i18n/pick";
+import type { BelowBlock, InfoBlock } from "@/lib/layout";
 
 type Params = Promise<{ code: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -43,12 +46,16 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
   const colourId = (typeof sp.colour === "string" && p.colours.some((c) => c.id === sp.colour) ? sp.colour : p.colours[0]?.id) ?? null;
   const colour = p.colours.find((c) => c.id === colourId);
-  const images = (() => {
+  const photos = (() => {
     const forColour = p.images.filter((i) => i.colour_id === colourId);
     const general = p.images.filter((i) => !i.colour_id);
     const list = [...forColour, ...general];
     return list.length ? list : p.images;
   })();
+  // Close-ups get their own section, large and uncropped. The main photo always stays in the gallery.
+  const closeUps = s.layout.below.some((b) => b.id === "pictures" && b.on)
+    ? photos.filter((i) => (i.type === "detail" || i.type === "fabric") && i.id !== p.images[0]?.id) : [];
+  const images = closeUps.length < photos.length ? photos.filter((i) => !closeUps.includes(i)) : p.images.slice(0, 1);
   const variants = p.variants.filter((v) => v.colour_id === colourId);
   const sizes = sortSizes(p.sizes)
     .filter((sz) => variants.some((v) => v.size_id === sz.id))
@@ -63,12 +70,43 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   const address = pick(locale, s.contact_address_en, s.contact_address_km);
   const lines = (en: string, km: string) => pick(locale, en, km).split("\n").map((x) => x.trim()).filter(Boolean);
   const features = lines(p.features_en, p.features_km);
-  const more = [
-    { title: t.fabric, lines: lines(p.fabric_en, p.fabric_km) },
-    { title: t.sizeFit, lines: lines(p.fit_en, p.fit_km) },
-    { title: t.care, lines: lines(p.care_en, p.care_km) },
-  ].filter((x) => x.lines.length > 0);
   const related = (await searchPublic({ category: p.category.id, limit: 5 })).rows.filter((r) => r.id !== p.id).slice(0, 4);
+
+  const text = (title: string, en: string, km: string) => {
+    const l = lines(en, km);
+    return l.length > 0 && <Detail title={title}>{l.map((x) => <p key={x}>{x}</p>)}</Detail>;
+  };
+  const info: Record<InfoBlock, React.ReactNode> = {
+    description: (p.description_en || p.description_km || features.length > 0) && (
+      <Detail title={t.description} open>
+        {(p.description_en || p.description_km) && <p className="whitespace-pre-line">{pick(locale, p.description_en, p.description_km)}</p>}
+        {features.length > 0 && <ul className="mt-4 list-disc space-y-1.5 pl-5 marker:text-gold">{features.map((x) => <li key={x}>{x}</li>)}</ul>}
+      </Detail>
+    ),
+    fabric: text(t.fabric, p.fabric_en, p.fabric_km),
+    fit: text(t.sizeFit, p.fit_en, p.fit_km),
+    care: text(t.care, p.care_en, p.care_km),
+    visit: address && (
+      <Detail title={t.visitShop}>
+        <p className="whitespace-pre-line">{address}</p>
+        {s.store_hours && <p>{s.store_hours}</p>}
+      </Detail>
+    ),
+  };
+  const below: Record<BelowBlock, React.ReactNode> = {
+    pictures: closeUps.length > 0 && (
+      <section className="pt-16 lg:pt-24">
+        <h2 className="mb-6 px-4 font-display text-4xl sm:px-6 lg:px-10 lg:text-5xl">{t.detailPictures}</h2>
+        <DetailPictures key={colourId} photos={closeUps.map((i) => ({ id: i.id, full: imageUrl(i.path)! }))} alt={name} t={t} />
+      </section>
+    ),
+    related: related.length > 0 && (
+      <section className="pt-16 lg:pt-24">
+        <h2 className="mb-6 px-4 font-display text-4xl sm:px-6 lg:px-10 lg:text-5xl">{t.youMayLike}</h2>
+        <ProductGrid rows={related} layout={s.layout} t={t} locale={locale} currency={s.currency_symbol} />
+      </section>
+    ),
+  };
 
   return (
     <>
@@ -131,33 +169,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             <p className="mt-3 text-sm leading-relaxed text-ink-400">{t.availabilityNote}</p>
 
             <div className="mt-8 border-b border-neutral-200">
-              {(p.description_en || p.description_km || features.length > 0) && (
-                <Detail title={t.description} open>
-                  {(p.description_en || p.description_km) && <p className="whitespace-pre-line">{pick(locale, p.description_en, p.description_km)}</p>}
-                  {features.length > 0 && <ul className="mt-4 list-disc space-y-1.5 pl-5 marker:text-gold">{features.map((x) => <li key={x}>{x}</li>)}</ul>}
-                </Detail>
-              )}
-              {more.map((m) => <Detail key={m.title} title={m.title}>{m.lines.map((x) => <p key={x}>{x}</p>)}</Detail>)}
-              {address && (
-                <Detail title={t.visitShop}>
-                  <p className="whitespace-pre-line">{address}</p>
-                  {s.store_hours && <p>{s.store_hours}</p>}
-                </Detail>
-              )}
+              {s.layout.info.filter((b) => b.on).map((b) => <Fragment key={b.id}>{info[b.id]}</Fragment>)}
             </div>
           </div>
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className="pt-16 lg:pt-24">
-          <h2 className="mb-6 px-4 font-display text-4xl sm:px-6 lg:px-10 lg:text-5xl">{t.youMayLike}</h2>
-          <div className={PRODUCT_GRID}>
-            {related.map((r) => <ProductCard key={r.id} p={r} t={t} locale={locale} currency={s.currency_symbol} />)}
-            <GridFill count={related.length} />
-          </div>
-        </section>
-      )}
+      {s.layout.below.filter((b) => b.on).map((b) => <Fragment key={b.id}>{below[b.id]}</Fragment>)}
     </>
   );
 }

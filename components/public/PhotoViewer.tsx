@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Expand, Shirt, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Expand, Shirt } from "lucide-react";
+import { PhotoZoom } from "@/components/public/PhotoZoom";
 import type { Dict } from "@/lib/i18n/dict";
 
 interface Photo { id: string; full: string }
@@ -13,15 +14,6 @@ export function PhotoViewer({ photos, alt, code, t }: { photos: Photo[]; alt: st
   const [current, setCurrent] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
   const strip = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const pan = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (zoom === null) return;
-    dialog.current?.showModal();
-    const el = pan.current;
-    if (el) el.scrollTo((el.scrollWidth - el.clientWidth) / 2, (el.scrollHeight - el.clientHeight) / 2);
-  }, [zoom]);
 
   if (!photos.length) {
     return (
@@ -55,17 +47,7 @@ export function PhotoViewer({ photos, alt, code, t }: { photos: Photo[]; alt: st
           ))}
         </div>
       )}
-      <dialog ref={dialog} onClose={() => setZoom(null)} aria-label={alt} className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0">
-        {zoom !== null && (
-          <>
-            <div ref={pan} className="h-full w-full overflow-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photos[zoom].full} alt={alt} onClick={() => dialog.current?.close()} className="w-[200vw] max-w-none cursor-zoom-out sm:w-[150vw]" />
-            </div>
-            <button type="button" onClick={() => dialog.current?.close()} aria-label={t.close} className="fixed right-4 top-4 flex h-12 w-12 items-center justify-center bg-white shadow"><X className="h-6 w-6" strokeWidth={1.5} /></button>
-          </>
-        )}
-      </dialog>
+      <PhotoZoom src={zoom === null ? null : photos[zoom].full} alt={alt} t={t} onClose={() => setZoom(null)} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeLayout } from "@/lib/layout";
 import type { PublicSettings } from "@/lib/types";
 
 const DEFAULTS: PublicSettings = {
@@ -21,6 +22,7 @@ const DEFAULTS: PublicSettings = {
   pay_bank: true,
   bank_details: "",
   khqr_path: "",
+  layout: normalizeLayout(null),
   extra_links: [],
 };
 
@@ -30,6 +32,7 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
     const { data } = await supabase.from("site_settings").select("key, value").eq("is_public", true);
     const out: Record<string, unknown> = { ...DEFAULTS };
     for (const row of data ?? []) out[row.key] = row.value;
+    out.layout = normalizeLayout(out.layout);
     return out as unknown as PublicSettings;
   } catch {
     return DEFAULTS;

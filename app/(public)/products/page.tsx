@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ShopFilterBar } from "@/components/public/ShopFilterBar";
 import { Pagination } from "@/components/Pagination";
-import { GridFill, PRODUCT_GRID, ProductCard } from "@/components/public/ProductCard";
+import { ProductGrid } from "@/components/public/ProductCard";
 import { getDict } from "@/lib/i18n/server";
 import { getPublicSettings } from "@/lib/settings";
 import { getCategorySizes, getColours, getShopCategories, getSizes, PAGE_SIZE, readParams, searchPublic } from "@/lib/catalog";
@@ -45,10 +45,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
       {rows.length === 0 ? (
         <p className="border-t border-neutral-200 py-24 text-center text-ink-400">{t.noResults}</p>
       ) : (
-        <div className={PRODUCT_GRID}>
-          {rows.map((p) => <ProductCard key={p.id} p={p} t={t} locale={locale} currency={settings.currency_symbol} colourId={str("colour")} />)}
-          <GridFill count={rows.length} />
-        </div>
+        <ProductGrid rows={rows} layout={settings.layout} t={t} locale={locale} currency={settings.currency_symbol} colourId={str("colour")} />
       )}
       <Pagination page={page} total={total} pageSize={PAGE_SIZE} basePath="/products" params={sp} t={t} />
     </div>
