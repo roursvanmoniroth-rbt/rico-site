@@ -90,7 +90,7 @@ export interface PublicProductDetail {
   /** False until the admin enters a price above 0. Known even when prices are hidden. */
   has_price: boolean;
   category: { id: string; slug: string; name_en: string; name_km: string };
-  images: { id: string; path: string; thumb: string; type: string; colour_id: string | null }[];
+  images: { id: string; path: string; thumb: string; type: string; colour_id: string | null; caption_en: string; caption_km: string }[];
   variants: { colour_id: string; size_id: string; in_stock: boolean }[];
   colours: { id: string; name_en: string; name_km: string; hex: string }[];
   sizes: { id: string; label: string }[];

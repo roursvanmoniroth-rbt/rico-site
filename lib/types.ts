@@ -42,6 +42,7 @@ export interface Product {
 export interface ProductImage {
   id: string; product_id: string | null; colour_id: string | null; image_type: ImageType;
   storage_path: string; thumb_path: string; file_name: string; is_primary: boolean; sort_order: number; created_at: string;
+  caption_en: string; caption_km: string;
 }
 
 export interface PublicSettings {

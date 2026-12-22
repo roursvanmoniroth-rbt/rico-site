@@ -97,7 +97,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     pictures: closeUps.length > 0 && (
       <section className="pt-16 lg:pt-24">
         <h2 className="mb-6 px-4 font-display text-4xl sm:px-6 lg:px-10 lg:text-5xl">{t.detailPictures}</h2>
-        <DetailPictures key={colourId} photos={closeUps.map((i) => ({ id: i.id, full: imageUrl(i.path)! }))} alt={name} t={t} />
+        <DetailPictures key={colourId} photos={closeUps.map((i) => ({ id: i.id, full: imageUrl(i.path)!, text: pick(locale, i.caption_en, i.caption_km) }))} alt={name} t={t} />
       </section>
     ),
     related: related.length > 0 && (

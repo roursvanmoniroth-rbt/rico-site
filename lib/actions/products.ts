@@ -142,7 +142,7 @@ async function ensurePrimary(productId: string) {
   }
 }
 
-export async function updateImage(id: string, patch: { product_id?: string | null; colour_id?: string | null; image_type?: ImageType }): Promise<Result> {
+export async function updateImage(id: string, patch: { product_id?: string | null; colour_id?: string | null; image_type?: ImageType; caption_en?: string; caption_km?: string }): Promise<Result> {
   try {
     const user = await assertRole(["admin"]);
     const supabase = await createClient();
