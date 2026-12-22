@@ -1,10 +1,11 @@
 import { Search, LogOut } from "lucide-react";
+import { OrderAlert } from "@/components/staff/OrderAlert";
 import { Sidebar } from "@/components/staff/Sidebar";
 import { LanguageSwitcher } from "@/components/public/LanguageSwitcher";
 import { requireStaff } from "@/lib/auth";
 import { getDict } from "@/lib/i18n/server";
 import { getPublicSettings } from "@/lib/settings";
-import { countNewOrders } from "@/lib/staff-data";
+import { countNewOrders, getLatestOrder } from "@/lib/staff-data";
 import { signOut } from "@/lib/actions/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/SetupNotice";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured()) return <SetupNotice />;
   const user = await requireStaff();
-  const [{ t, locale }, s, newOrders] = await Promise.all([getDict(), getPublicSettings(), countNewOrders()]);
+  const [{ t, locale }, s, newOrders, latest] = await Promise.all([getDict(), getPublicSettings(), countNewOrders(), getLatestOrder()]);
   const roleLabel = user.role === "admin" ? t.roleAdmin : user.role === "stock_manager" ? t.roleStockManager : t.roleStaff;
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -27,6 +28,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <input type="hidden" name="stock" value="any" />
           </form>
           <div className="ml-auto flex items-center gap-3">
+            <OrderAlert t={t} initial={latest} />
             <LanguageSwitcher locale={locale} className="hidden sm:inline-flex" />
             <div className="hidden text-right text-xs leading-tight md:block">
               <p className="font-medium text-ink">{user.full_name}</p>

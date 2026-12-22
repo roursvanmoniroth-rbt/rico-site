@@ -48,6 +48,12 @@ export async function countNewOrders(): Promise<number> {
 
 export const ORDERS_PAGE_SIZE = 30;
 
+export async function getLatestOrder(): Promise<{ number: string; created_at: string } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("orders").select("number, created_at").order("created_at", { ascending: false }).limit(1);
+  return data?.[0] ?? null;
+}
+
 export async function getOrders(status: OrderStatus | undefined, page: number): Promise<{ orders: Order[]; total: number; error?: string }> {
   const supabase = await createClient();
   const from = (page - 1) * ORDERS_PAGE_SIZE;

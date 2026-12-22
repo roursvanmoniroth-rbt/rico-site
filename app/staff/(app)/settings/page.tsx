@@ -1,16 +1,19 @@
 import { Card, CardHeader, Notice, PageHeader } from "@/components/ui/card";
 import { SettingsForm } from "@/components/staff/SettingsForm";
+import { TelegramAlerts } from "@/components/staff/TelegramAlerts";
 import { PosMappingImport } from "@/components/staff/PosMappingImport";
 import { requireStaff } from "@/lib/auth";
 import { getPublicSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
+import { getAlertChat, hasTelegramBot } from "@/lib/telegram";
 import { posStatus } from "@/lib/pos/client";
 
 export default async function SettingsPage() {
   await requireStaff(["admin"]);
   const supabase = await createClient();
-  const [settings, { count: mappings }] = await Promise.all([
+  const [settings, alertChat, { count: mappings }] = await Promise.all([
     getPublicSettings(),
+    getAlertChat(),
     supabase.from("pos_product_mappings").select("pos_code", { count: "exact", head: true }),
   ]);
   const pos = posStatus();
@@ -18,6 +21,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHeader title="Settings" />
       <SettingsForm initial={settings} />
+      <TelegramAlerts hasBot={hasTelegramBot()} current={alertChat} />
       <Card>
         <CardHeader title="POS integration (future phase)" description="The existing POS stays in charge of sales. This website only reads stock from it." />
         <div className="space-y-4 p-5 text-sm">

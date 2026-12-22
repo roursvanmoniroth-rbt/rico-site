@@ -42,6 +42,8 @@ To stop someone's access, click **Disable**. Their sign-in is blocked immediatel
 - **Settings → Ordering** turns ordering on the website and on Telegram on or off. When both are on, the customer chooses.
 - **Settings → Payment for web orders:** switch cash on delivery and bank transfer / KHQR on or off, and add your bank details and KHQR picture. The website does not collect or check payments.
 - New orders appear under **Web Orders** (the green number counts new ones; reload the page to refresh it). Call the customer, then press **Confirm**, and **Mark completed** when it is delivered. All staff can see orders.
+- **Alerts on the staff page:** press the bell at the top (*Order sound*) and allow notifications. While a staff page is open, each new order shows a message and plays a sound within about 20 seconds. After reloading the page, tap it once so the browser allows sound.
+- **Alerts on Telegram:** create a bot with @BotFather, add its token in Vercel as `TELEGRAM_BOT_TOKEN` and redeploy. Add the bot to your staff group, send `/start` in the group, then use **Settings → Telegram alerts for web orders → Find my group**.
 - Orders do not change stock. Update stock when you sell the item.
 
 ## Stock

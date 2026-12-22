@@ -1,8 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { assertRole } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
+import { alertNewOrder, getAlertChat, hasTelegramBot } from "@/lib/telegram";
 import type { OrderStatus } from "@/lib/types";
 
 export interface OrderInput {
@@ -29,7 +31,13 @@ export async function placeOrder(input: OrderInput): Promise<{ ok: true; number:
     if (!code) console.error("placeOrder", error);
     return { ok: false, code: code ?? "FAILED", detail: code && error.details ? error.details : undefined };
   }
-  return { ok: true, number: data as string };
+  const number = data as string;
+  if (hasTelegramBot()) {
+    const chat = await getAlertChat();
+    // Sent after the customer has their answer: a Telegram problem never affects the order
+    if (chat) after(() => alertNewOrder(chat, { number, method: input.method, payment: input.payment, items: input.items }).catch((e) => console.error("alertNewOrder", number, (e as Error).message)));
+  }
+  return { ok: true, number };
 }
 
 export async function setOrderStatus(id: string, status: OrderStatus): Promise<{ ok: boolean; error?: string }> {

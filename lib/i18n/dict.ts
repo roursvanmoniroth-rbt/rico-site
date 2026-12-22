@@ -140,6 +140,10 @@ const en = {
   errTooMany: "Too many orders were sent. Please try again later or message us.",
   errOrder: "The order was not sent. Please try again or message us.",
   navOrders: "Web Orders",
+  newWebOrder: "New web order",
+  viewOrder: "View order",
+  orderSoundOn: "Order sound: on",
+  orderSoundOff: "Order sound: off",
 
   // Share
   shareProduct: "Share product",
@@ -333,6 +337,10 @@ const km: Dict = {
   errTooMany: "មានការបញ្ជាទិញច្រើនពេក។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬផ្ញើសារមកយើង។",
   errOrder: "ការបញ្ជាទិញមិនបានផ្ញើទេ។ សូមព្យាយាមម្តងទៀត ឬផ្ញើសារមកយើង។",
   navOrders: "ការបញ្ជាទិញលើវេប",
+  newWebOrder: "មានការបញ្ជាទិញថ្មី",
+  viewOrder: "មើលការបញ្ជាទិញ",
+  orderSoundOn: "សំឡេងជូនដំណឹង៖ បើក",
+  orderSoundOff: "សំឡេងជូនដំណឹង៖ បិទ",
 
   shareProduct: "ចែករំលែកទំនិញ",
   copyLink: "ចម្លងតំណទំនិញ",
