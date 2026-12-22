@@ -11,6 +11,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const [{ t, locale }, s, categories] = await Promise.all([getDict(), getPublicSettings(), getShopCategories()]);
   return (
     <div className="min-h-screen bg-white">
+      <p className="bg-amber-200 px-4 py-2 text-center text-sm text-ink">Preview only. Orders here are not sent. / នេះជាការសាកល្បង ការបញ្ជាទិញនៅទីនេះមិនត្រូវបានផ្ញើទេ។</p>
       <Header t={t} locale={locale} s={s} categories={categories} />
       <main>{children}</main>
       <Footer t={t} locale={locale} s={s} categories={categories} />

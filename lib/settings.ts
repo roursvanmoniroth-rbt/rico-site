@@ -30,6 +30,7 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
     const { data } = await supabase.from("site_settings").select("key, value").eq("is_public", true);
     const out: Record<string, unknown> = { ...DEFAULTS };
     for (const row of data ?? []) out[row.key] = row.value;
+    out.show_prices = true;
     return out as unknown as PublicSettings;
   } catch {
     return DEFAULTS;

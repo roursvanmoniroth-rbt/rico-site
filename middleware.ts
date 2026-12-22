@@ -1,10 +1,8 @@
-import type { NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/middleware";
+import { NextResponse, type NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
-  return updateSession(request);
+// PREVIEW BRANCH ONLY: staff work happens on the live site, never here
+export function middleware(request: NextRequest) {
+  return NextResponse.redirect(new URL(request.nextUrl.pathname, "https://ricobunthoeun.vercel.app"));
 }
 
-export const config = {
-  matcher: ["/staff/:path*"],
-};
+export const config = { matcher: ["/staff/:path*"] };

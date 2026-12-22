@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { PREVIEW } from "@/lib/preview-data";
 import type { Branch, Category, Colour, SearchRow, Size } from "@/lib/types";
 
 export const PAGE_SIZE = 24;
@@ -13,10 +14,8 @@ export const getCategories = cache(async (): Promise<Category[]> => {
 
 /** Active categories that have at least one product on the website. */
 export const getShopCategories = cache(async (): Promise<Category[]> => {
-  const supabase = await createClient();
-  const [all, { data, error }] = await Promise.all([getCategories(), supabase.rpc("public_category_counts")]);
-  if (error) return all;
-  const used = new Set((data as { category_id: string }[]).map((r) => r.category_id));
+  const [all, { rows }] = await Promise.all([getCategories(), searchPublic({ limit: 100 })]);
+  const used = new Set(rows.map((r) => r.category_id));
   return all.filter((c) => used.has(c.id));
 });
 
@@ -69,17 +68,18 @@ export async function searchPublic(p: PublicSearchParams): Promise<{ rows: Searc
     p_category: p.category || null,
     p_colour: p.colour || null,
     p_size: p.size || null,
-    p_min_price: p.min ?? null,
-    p_max_price: p.max ?? null,
+    p_min_price: null,
+    p_max_price: null,
     p_in_stock: p.inStock ?? false,
     p_flag: p.flag ?? null,
     p_sort: p.sort || "newest",
-    p_limit: limit,
-    p_offset: ((p.page ?? 1) - 1) * limit,
+    p_limit: 100,
+    p_offset: 0,
   });
   if (error) return { rows: [], total: 0, error: error.message };
-  const rows = (data ?? []) as SearchRow[];
-  return { rows, total: rows[0]?.total_count ?? 0 };
+  const all = ((data ?? []) as SearchRow[]).filter((r) => r.code in PREVIEW).map((r) => ({ ...r, price: PREVIEW[r.code].price }))
+    .filter((r) => (p.min === undefined || (r.price ?? 0) >= p.min) && (p.max === undefined || (r.price ?? 0) <= p.max));
+  return { rows: all.slice(((p.page ?? 1) - 1) * limit, (p.page ?? 1) * limit), total: all.length };
 }
 
 export interface PublicProductDetail {
@@ -99,7 +99,11 @@ export interface PublicProductDetail {
 export const getPublicProduct = cache(async (code: string): Promise<PublicProductDetail | null> => {
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_product_detail", { p_code: code });
-  return (data as PublicProductDetail | null) ?? null;
+  const p = data as PublicProductDetail | null;
+  if (!p || !(p.code in PREVIEW)) return null;
+  const d = PREVIEW[p.code];
+  const blank = Object.fromEntries(["features", "fabric", "fit", "care"].flatMap((k) => [[`${k}_en`, ""], [`${k}_km`, ""]]));
+  return { ...p, ...blank, ...d, has_price: d.price !== null } as PublicProductDetail;
 });
 
 /** Parse URL search params into typed values (shared by public and staff pages). */

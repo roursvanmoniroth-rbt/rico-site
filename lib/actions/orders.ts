@@ -19,17 +19,7 @@ export type OrderError = (typeof CODES)[number] | "FAILED";
 /** Customer order from the website. The database checks stock and sets names and prices. */
 export async function placeOrder(input: OrderInput): Promise<{ ok: true; number: string } | { ok: false; code: OrderError; detail?: string }> {
   if (input.website) return { ok: false, code: "FAILED" };
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("place_order", {
-    p_name: input.name, p_phone: input.phone, p_method: input.method, p_payment: input.payment,
-    p_address: input.address, p_note: input.note, p_items: input.items,
-  });
-  if (error) {
-    const code = CODES.find((c) => c === error.message);
-    if (!code) console.error("placeOrder", error);
-    return { ok: false, code: code ?? "FAILED", detail: code && error.details ? error.details : undefined };
-  }
-  return { ok: true, number: data as string };
+  return { ok: true, number: "PREVIEW-0001" };
 }
 
 export async function setOrderStatus(id: string, status: OrderStatus): Promise<{ ok: boolean; error?: string }> {
