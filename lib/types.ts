@@ -9,7 +9,7 @@ export interface Size { id: string; label: string; sort_order: number }
 export interface Colour { id: string; code: string; name_en: string; name_km: string; hex: string; sort_order: number }
 export interface Branch { id: string; code: string; name_en: string; name_km: string; address: string; phone: string; telegram: string; is_active: boolean; sort_order: number }
 
-export interface ColourChip { id: string; name_en: string; name_km: string; hex: string }
+export interface ColourChip { id: string; name_en: string; name_km: string; hex: string; /** this colour's own code within the style, if set */ code?: string | null }
 
 /** Row returned by staff_search_products / public_search_products */
 export interface SearchRow {

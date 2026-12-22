@@ -9,8 +9,8 @@ import { draftDetails } from "@/lib/actions/draft-details";
 import { deleteProduct, saveProduct, setProductStatus, type ProductInput } from "@/lib/actions/products";
 import type { Category, Colour, Product, Size } from "@/lib/types";
 
-export function ProductForm({ product, activeColourIds = [], activeSizeIds = [], categories, colours, sizes, categorySizes, hasPhoto = false }: {
-  product?: Product; hasPhoto?: boolean; activeColourIds?: string[]; activeSizeIds?: string[];
+export function ProductForm({ product, activeColourIds = [], activeSizeIds = [], colourCodes = {}, categories, colours, sizes, categorySizes, hasPhoto = false }: {
+  product?: Product; hasPhoto?: boolean; colourCodes?: Record<string, string>; activeColourIds?: string[]; activeSizeIds?: string[];
   categories: Category[]; colours: Colour[]; sizes: Size[]; categorySizes: Record<string, string[]>;
 }) {
   const router = useRouter();
@@ -41,6 +41,7 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
     is_featured: product?.is_featured ?? false,
     is_best_seller: product?.is_best_seller ?? false,
     colour_ids: activeColourIds,
+    colour_codes: colourCodes,
     size_ids: activeSizeIds,
   });
   const [allSizes, setAllSizes] = useState(false);
@@ -172,6 +173,23 @@ export function ProductForm({ product, activeColourIds = [], activeSizeIds = [],
               ))}
               <a href="/staff/colours" target="_blank" className="self-center text-xs text-ink-400 underline">+ add colour</a>
             </div>
+            {f.colour_ids.length > 0 && (
+              <div className="mt-4 rounded-lg border border-neutral-200 p-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-400">Code for each colour (optional)</p>
+                <p className="mb-3 mt-1 text-xs text-ink-400">The code on the label for that colour, e.g. Black = 2202-16. Customers see it when they tap the colour, and can search by it. <span lang="km">លេខកូដតាមពណ៌នីមួយៗ</span></p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {colours.filter((c) => f.colour_ids.includes(c.id)).map((c) => (
+                    <label key={c.id} className="flex items-center gap-2 text-sm">
+                      <span className="h-3 w-3 shrink-0 rounded-full border border-neutral-300" style={{ background: c.hex }} />
+                      <span className="w-24 shrink-0 truncate">{c.name_en}</span>
+                      <Input value={f.colour_codes[c.id] ?? ""} placeholder={f.code || "2202-16"} className="h-9 font-mono"
+                        pattern={"[A-Za-z0-9][A-Za-z0-9\\-]{1,30}"}
+                        onChange={(e) => set("colour_codes", { ...f.colour_codes, [c.id]: e.target.value.toUpperCase() })} />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">

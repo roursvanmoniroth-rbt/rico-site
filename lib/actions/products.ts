@@ -14,12 +14,16 @@ export interface ProductInput {
   fit_en: string; fit_km: string; care_en: string; care_km: string;
   is_new_arrival: boolean; is_featured: boolean; is_best_seller: boolean;
   colour_ids: string[]; size_ids: string[];
+  /** colour id → that colour's own code (e.g. Black = 2202-16); empty = none */
+  colour_codes: Record<string, string>;
 }
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
 
 function friendly(msg: string) {
   if (msg.includes("products_code_key")) return "This product code already exists. Each product needs a unique code.";
+  if (msg.includes("product_colour_codes_code_key")) return "One of the colour codes is already used. Each colour code must be different.";
+  if (msg.includes("product_colour_codes_code_check")) return "Colour codes may only contain letters, numbers and dashes (e.g. 2202-16).";
   if (msg.includes("products_code_check")) return "Product code may only contain capital letters, numbers and dashes (e.g. PL-001).";
   return msg;
 }
@@ -52,6 +56,17 @@ export async function saveProduct(input: ProductInput): Promise<Result<{ id: str
     }
     const { error: vErr } = await supabase.rpc("sync_product_variants", { p_product: id, p_colours: input.colour_ids, p_sizes: input.size_ids });
     if (vErr) return { ok: false, error: vErr.message };
+
+    // Colour codes: keep one per selected colour, drop the rest
+    const codes = input.colour_ids
+      .map((colour_id) => ({ product_id: id!, colour_id, code: (input.colour_codes?.[colour_id] ?? "").trim().toUpperCase() }))
+      .filter((c) => c.code);
+    const { error: dErr } = await supabase.from("product_colour_codes").delete().eq("product_id", id!);
+    if (dErr) return { ok: false, error: dErr.message };
+    if (codes.length) {
+      const { error: cErr } = await supabase.from("product_colour_codes").insert(codes);
+      if (cErr) return { ok: false, error: friendly(cErr.message) };
+    }
 
     const priceChanged = before && Number(before.price) !== input.price;
     await logActivity(supabase, user.id, input.id ? "product.update" : "product.create", { type: "product", id },

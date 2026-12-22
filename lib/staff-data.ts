@@ -24,10 +24,11 @@ export interface StockCell { variant_id: string; branch_id: string; quantity: nu
 
 export async function getStaffProduct(id: string) {
   const supabase = await createClient();
-  const [{ data: product }, { data: variants }, { data: images }] = await Promise.all([
+  const [{ data: product }, { data: variants }, { data: images }, { data: colourCodes }] = await Promise.all([
     supabase.from("products").select("*").eq("id", id).maybeSingle(),
     supabase.from("product_variants").select("id, colour_id, size_id, sku, is_active").eq("product_id", id),
     supabase.from("product_images").select("*").eq("product_id", id).order("is_primary", { ascending: false }).order("sort_order").order("created_at"),
+    supabase.from("product_colour_codes").select("colour_id, code").eq("product_id", id),
   ]);
   if (!product) return null;
   const variantIds = (variants ?? []).map((v) => v.id);
@@ -37,7 +38,8 @@ export async function getStaffProduct(id: string) {
     const { data } = await supabase.from("branch_stock").select("variant_id, branch_id, quantity, version, updated_at").in("variant_id", variantIds.slice(i, i + 150));
     stock.push(...((data ?? []) as StockCell[]));
   }
-  return { product, variants: (variants ?? []) as VariantRow[], images: images ?? [], stock };
+  const codes = Object.fromEntries((colourCodes ?? []).map((c) => [c.colour_id as string, c.code as string]));
+  return { product, variants: (variants ?? []) as VariantRow[], images: images ?? [], stock, colourCodes: codes };
 }
 
 export async function countNewOrders(): Promise<number> {

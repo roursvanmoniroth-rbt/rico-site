@@ -33,7 +33,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
           <ImageManager productId={p.id} productCode={p.code} images={data.images as ProductImage[]} colours={colours.filter((c) => colourIds.includes(c.id))} />
         </div>
       </Card>
-      <ProductForm product={p} hasPhoto={data.images.length > 0} activeColourIds={colourIds} activeSizeIds={sizeIds} categories={categories} colours={colours} sizes={sizes} categorySizes={categorySizes} />
+      <ProductForm product={p} colourCodes={data.colourCodes} hasPhoto={data.images.length > 0} activeColourIds={colourIds} activeSizeIds={sizeIds} categories={categories} colours={colours} sizes={sizes} categorySizes={categorySizes} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronDown, Phone } from "lucide-react";
 import { OrderPanel } from "@/components/public/OrderPanel";
 import { DetailPictures } from "@/components/public/DetailPictures";
@@ -10,7 +10,7 @@ import { ProductGrid } from "@/components/public/ProductCard";
 import { ShareButton } from "@/components/ShareDialog";
 import { getDict } from "@/lib/i18n/server";
 import { getPublicSettings } from "@/lib/settings";
-import { getPublicProduct, searchPublic } from "@/lib/catalog";
+import { findColourCode, getPublicProduct, searchPublic } from "@/lib/catalog";
 import { formatPrice, imageUrl, productUrl, sortSizes, telegramLink } from "@/lib/format";
 import { pick } from "@/lib/i18n/pick";
 import type { BelowBlock, InfoBlock } from "@/lib/layout";
@@ -42,10 +42,16 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   const { code } = await params;
   const sp = await searchParams;
   const [p, { t, locale }, s] = await Promise.all([getPublicProduct(decodeURIComponent(code)), getDict(), getPublicSettings()]);
-  if (!p) notFound();
+  if (!p) {
+    // A colour's own code opens its style on that colour
+    const hit = await findColourCode(decodeURIComponent(code));
+    if (hit) redirect(`/products/${encodeURIComponent(hit.code)}?colour=${hit.colour_id}`);
+    notFound();
+  }
 
   const colourId = (typeof sp.colour === "string" && p.colours.some((c) => c.id === sp.colour) ? sp.colour : p.colours[0]?.id) ?? null;
   const colour = p.colours.find((c) => c.id === colourId);
+  const itemCode = colour?.code || p.code;
   const photos = (() => {
     const forColour = p.images.filter((i) => i.colour_id === colourId);
     const general = p.images.filter((i) => !i.colour_id);
@@ -124,7 +130,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
               {price && <p className="shrink-0 pt-2 text-2xl font-semibold">{price}</p>}
             </div>
             {!price && <p className="mt-2 text-[15px] text-ink-400">{t.priceOnRequest}</p>}
-            <p className="mt-2 text-sm text-ink-400">{t.productRef} {p.code}</p>
+            <p className="mt-2 text-sm text-ink-400">{t.productRef} {itemCode}{itemCode !== p.code && <span className="ml-2 text-ink-300">({p.code})</span>}</p>
 
             {p.colours.length > 0 && (
               <div className="mt-8">
@@ -155,13 +161,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                 } : null}
                 canOrderWeb={s.order_web && p.has_price}
                 telegram={s.order_telegram ? telegramLink(s.telegram_username) : null}
-                message={`${t.orderOn}: ${name}\n${t.code}: ${p.code}${colourName ? `\n${t.colour}: ${colourName}` : ""}`} url={url} />
+                message={`${t.orderOn}: ${name}\n${t.code}: ${itemCode}${colourName ? `\n${t.colour}: ${colourName}` : ""}`} url={url} />
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
               {phone && <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center gap-2 text-[15px] underline underline-offset-4 hover:text-gold"><Phone className="h-5 w-5" strokeWidth={1.5} /> {t.callUs} {s.contact_phone}</a>}
               <ShareButton t={t} variant="link" data={{
-                code: p.code, name, url, imageUrl: images[0] ? imageUrl(images[0].path) : null,
+                code: itemCode, name, url, imageUrl: images[0] ? imageUrl(images[0].path) : null,
                 colour: colourName, sizes: available, price,
                 contact: [s.contact_phone, s.telegram_username && `Telegram: ${s.telegram_username}`].filter(Boolean).join(" · "),
               }} />

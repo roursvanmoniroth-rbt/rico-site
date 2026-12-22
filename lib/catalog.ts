@@ -92,7 +92,7 @@ export interface PublicProductDetail {
   category: { id: string; slug: string; name_en: string; name_km: string };
   images: { id: string; path: string; thumb: string; type: string; colour_id: string | null; caption_en: string; caption_km: string }[];
   variants: { colour_id: string; size_id: string; in_stock: boolean }[];
-  colours: { id: string; name_en: string; name_km: string; hex: string }[];
+  colours: { id: string; name_en: string; name_km: string; hex: string; code: string | null }[];
   sizes: { id: string; label: string }[];
 }
 
@@ -100,6 +100,13 @@ export const getPublicProduct = cache(async (code: string): Promise<PublicProduc
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_product_detail", { p_code: code });
   return (data as PublicProductDetail | null) ?? null;
+});
+
+/** A colour's own code (e.g. 2202-16) → the style's code and that colour, for old links and typed codes. */
+export const findColourCode = cache(async (code: string): Promise<{ code: string; colour_id: string } | null> => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("public_find_colour_code", { p_code: code });
+  return (data as { code: string; colour_id: string } | null) ?? null;
 });
 
 /** Parse URL search params into typed values (shared by public and staff pages). */
