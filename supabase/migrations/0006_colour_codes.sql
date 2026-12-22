@@ -193,3 +193,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.public_find_colour_code(text) from public;
 grant execute on function public.public_find_colour_code(text) to anon, authenticated;
+
+-- Same table access as product_images; row level security still decides which rows
+grant select on public.product_colour_codes to anon;
+grant select, insert, update, delete on public.product_colour_codes to authenticated;
